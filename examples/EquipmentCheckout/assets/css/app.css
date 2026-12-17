@@ -1,0 +1,77 @@
+/* layout for the whole app. Colours, type, buttons, and form fields come from
+   the site's theme (the --m-* custom properties) */
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+}
+
+.EquipmentCheckout #page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--m-space-5);
+}
+
+/* a form field with its label above it */
+.EquipmentCheckout .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m-space-1);
+    min-width: 0;
+    color: var(--m-text-muted);
+    font-size: var(--m-font-size-sm);
+}
+
+/* the dialogs' contents; the theme styles the dialogs themselves */
+.EquipmentCheckout dialog {
+    box-sizing: border-box;
+    width: min(440px, calc(100vw - 32px));
+}
+
+.EquipmentCheckout dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m-space-4);
+}
+
+.EquipmentCheckout dialog :is(h2, p) {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.EquipmentCheckout dialog h2 {
+    font-size: var(--m-font-size-lg);
+}
+
+.EquipmentCheckout .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--m-space-2);
+}
+
+/* transitions between pages */
+@keyframes out {
+    to { opacity: 0; }
+}
+
+@keyframes in {
+    from { opacity: 0; }
+}
+
+.EquipmentCheckout #page[data-transition="out"] {
+    animation: out 0.12s forwards;
+}
+
+.EquipmentCheckout #page[data-transition="in"] {
+    animation: in 0.12s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .EquipmentCheckout #page[data-transition] {
+        animation: none;
+    }
+}

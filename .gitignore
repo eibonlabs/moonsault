@@ -1,0 +1,8 @@
+node_modules/
+.env.local
+tests/browser/test-results/
+public/apps/apps.json
+# what each app's services save (see Keeping Data on the Backend Services wiki page)
+src/apps/*/data/
+examples/*/data/
+backups/

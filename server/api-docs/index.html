@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>API explorer - moonsault</title>
+    <link rel="icon" href="/favicon.png">
+    <link rel="stylesheet" href="/assets/css/theme.css">
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="explorer.css">
+    <!-- the bar across moonsault's own pages, with the theme switch -->
+    <script type="module" src="/lib/site-bar.js"></script>
+    <script type="module" src="explorer.js"></script>
+</head>
+
+<body>
+    <m-site-bar></m-site-bar>
+    <header class="top">
+        <div>
+            <h1>API explorer</h1>
+            <p class="intro">The backend services of the apps on this server, read from the <code>@endpoint</code> comments in each app's <code>api</code> folder. Requests you send here go to this server.</p>
+        </div>
+        <nav class="links" aria-label="More">
+            <a href="/wiki/#Backend-Services#the-api-explorer">Documenting endpoints</a>
+            <a href="openapi.json">OpenAPI</a>
+        </nav>
+    </header>
+    <div class="layout">
+        <aside class="sidebar">
+            <label for="app-picker">App</label>
+            <select id="app-picker"></select>
+            <input type="search" id="filter" placeholder="Filter endpoints" aria-label="Filter endpoints">
+            <nav id="list" aria-label="Endpoints"></nav>
+        </aside>
+        <main id="detail" tabindex="-1">
+            <p class="empty">Loading the endpoints…</p>
+        </main>
+    </div>
+</body>
+
+</html>

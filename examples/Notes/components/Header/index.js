@@ -1,0 +1,16 @@
+const componentName = 'c-header';
+
+import { buildComponent } from '../../../../lib/moonsault.js';
+import html from './html.js';
+import css from './css.js';
+
+// web component: the app's title and the language picker
+customElements.define(componentName, class extends HTMLElement {
+
+    // connect component
+    connectedCallback() {
+        if (!buildComponent(html, css, this)) {
+            return; // already built (it was moved in the page)
+        }
+    }
+});

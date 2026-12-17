@@ -1,0 +1,101 @@
+/* the welcome screen, shown when the site has no default app yet
+   (lib/welcome.js). Colours come from the theme (theme.css) */
+html {
+    height: 100%;
+}
+
+.noAppErrorMessage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--m-space-5);
+    overflow: auto;
+    background: var(--m-backdrop);
+    color: var(--m-text);
+    font-family: var(--m-font);
+}
+
+.noAppErrorMessage .noAppErrorMessagePanel {
+    display: flex;
+    flex-direction: column;
+    width: 620px;
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--m-border);
+    border-radius: var(--m-radius-lg);
+    background: var(--m-surface);
+    box-shadow: var(--m-shadow-lg);
+}
+
+.noAppErrorMessage .noAppErrorMessagePanel h1 {
+    margin: 0;
+    padding: var(--m-space-4) var(--m-space-5);
+    border-bottom: 1px solid var(--m-border);
+    background: var(--m-gradient-bar);
+    font-size: var(--m-font-size-xl);
+}
+
+.noAppErrorMessage .noAppErrorMessagePanel p {
+    margin: 0;
+    padding: var(--m-space-5) var(--m-space-5) var(--m-space-2);
+    font-size: var(--m-font-size-lg);
+    font-weight: var(--m-font-weight-strong);
+}
+
+.noAppErrorMessage .noAppErrorMessagePanel .noAppErrorMessageNote {
+    padding: 0 var(--m-space-5) var(--m-space-4);
+    color: var(--m-text-muted);
+    font-size: var(--m-font-size);
+    font-weight: normal;
+    line-height: 1.6;
+}
+
+.noAppErrorMessage .noAppErrorMessagePanel ol {
+    margin: 0 var(--m-space-5) var(--m-space-4);
+    padding-left: var(--m-space-5);
+    line-height: 2;
+}
+
+.noAppErrorMessage .noAppErrorMessagePanel code {
+    white-space: nowrap;
+}
+
+.noAppErrorMessage .noAppErrorMessagePanel .noAppErrorMessageActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--m-space-2);
+    padding: 0 var(--m-space-5) var(--m-space-3);
+}
+
+/* the link to moonsault create looks like a button */
+.noAppErrorMessage .noAppErrorMessagePanel .noAppErrorMessageActions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--m-control-height);
+    padding: 0 var(--m-space-4);
+    border: 1px solid var(--m-border-strong);
+    border-radius: var(--m-radius);
+    background: var(--m-gradient-raised);
+    box-shadow: var(--m-shadow-sm);
+    color: var(--m-text);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.noAppErrorMessage .noAppErrorMessagePanel .noAppErrorMessageActions a:hover {
+    border-color: var(--m-accent);
+}
+
+.noAppErrorMessage .noAppErrorMessagePanel .noAppErrorMessageActions button:disabled {
+    cursor: progress;
+}
+
+.noAppErrorMessage .noAppErrorMessagePanel .noAppErrorMessageStatus {
+    padding: 0 var(--m-space-5) var(--m-space-3);
+    color: var(--m-accent);
+    font-size: var(--m-font-size);
+    font-weight: normal;
+}

@@ -1,0 +1,98 @@
+/* styles for the whole Theme Gallery. Everything comes from the site's theme
+   (assets/css/theme.css and base.css), including the panel, alert, and badge
+   classes: this file only lays out the pages. */
+
+html,
+body {
+    height: 100%;
+}
+
+body.ThemeGallery {
+    display: flex;
+    flex-direction: column;
+}
+
+.ThemeGallery #page {
+    flex: 1;
+    overflow: auto;
+}
+
+/* each page */
+.ThemeGallery #page > * {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--m-space-6) var(--m-space-5);
+}
+
+.ThemeGallery .page-intro {
+    max-width: 720px;
+    margin-bottom: var(--m-space-6);
+}
+
+.ThemeGallery .page-intro p {
+    color: var(--m-text-muted);
+    font-size: var(--m-font-size-lg);
+}
+
+.ThemeGallery .section {
+    margin-bottom: var(--m-space-6);
+}
+
+.ThemeGallery .section > h2 {
+    margin-bottom: var(--m-space-2);
+    font-size: var(--m-font-size-lg);
+}
+
+.ThemeGallery .section-note {
+    margin-bottom: var(--m-space-3);
+    color: var(--m-text-muted);
+}
+
+.ThemeGallery .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--m-space-3);
+}
+
+.ThemeGallery .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--m-space-2);
+}
+
+.ThemeGallery .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--m-space-3);
+}
+
+/* transition away from a page */
+@keyframes out {
+    0% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.ThemeGallery #page[data-transition="out"] {
+    animation: out 0.15s forwards;
+}
+
+/* transition into a page */
+@keyframes in {
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.ThemeGallery #page[data-transition="in"] {
+    animation: in 0.15s forwards;
+}

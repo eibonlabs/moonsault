@@ -1,0 +1,97 @@
+/* styles for the whole Inventory app. colours are custom properties, so
+   components can use them too. element styles use :where(), which has no
+   specificity, so a component's css.js can always override them */
+:root {
+    /* the app's own names for the site's theme colours (assets/css/theme.css),
+       so they follow light and dark mode */
+    --bg: var(--m-bg);
+    --surface: var(--m-surface);
+    --text: var(--m-text);
+    --muted: var(--m-text-muted);
+    --border: var(--m-border);
+    --accent: var(--m-accent);
+    --out: var(--m-danger);
+    --ok: var(--m-success);
+    --radius: var(--m-radius-lg);
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+}
+
+body.Inventory {
+    display: flex;
+    flex-direction: column;
+}
+
+.Inventory #page {
+    flex: 1;
+    width: 100%;
+    max-width: 1100px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 24px 20px;
+}
+
+:where(.Inventory) h2 {
+    margin: 24px 0 12px;
+    font-size: 18px;
+}
+
+:where(.Inventory) label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: var(--m-font-size-sm);
+    color: var(--muted);
+}
+
+:where(.Inventory) label.inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+:where(.Inventory) .error {
+    color: var(--out);
+}
+
+:where(.Inventory) .success {
+    color: var(--ok);
+}
+
+:where(.Inventory) .muted {
+    color: var(--muted);
+}
+
+:where(.Inventory) .badge {
+    margin-left: 6px;
+}
+
+/* transition away from a page */
+@keyframes out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.Inventory #page[data-transition="out"] {
+    animation: out 0.12s forwards;
+}
+
+/* transition into a page */
+@keyframes in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.Inventory #page[data-transition="in"] {
+    animation: in 0.12s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Inventory #page[data-transition] {
+        animation: none;
+    }
+}

@@ -1,0 +1,6 @@
+[
+    { "id": 1, "title": "Read the moonsault wiki", "done": true },
+    { "id": 2, "title": "Create an app with moonsault create", "done": true },
+    { "id": 3, "title": "Add a page and a component", "done": false },
+    { "id": 4, "title": "Deploy with npm run build:once", "done": false }
+]

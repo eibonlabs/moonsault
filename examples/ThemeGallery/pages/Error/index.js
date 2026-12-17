@@ -1,0 +1,13 @@
+const componentName = 'p-error';
+
+import { buildComponent } from '../../../../lib/moonsault.js';
+import html from './html.js';
+import css from './css.js';
+
+customElements.define(componentName, class extends HTMLElement {
+    connectedCallback() {
+        if (!buildComponent(html, css, this)) {
+            return;
+        }
+    }
+});

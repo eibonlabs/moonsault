@@ -1,0 +1,31 @@
+/* styles for the whole Notes app. Colours, type, buttons, and form fields
+   come from the site's theme (assets/css/theme.css and base.css, through
+   framework.css), in light and dark mode. The names below are the app's own
+   for some of the theme's colours, used by its components */
+:root {
+    --bg: var(--m-bg);
+    --surface: var(--m-surface);
+    --text: var(--m-text);
+    --muted: var(--m-text-muted);
+    --border: var(--m-border);
+    --hover: var(--m-hover);
+    --selected: var(--m-accent-soft);
+    --danger: var(--m-danger);
+    --notice-bg: var(--m-warning-soft);
+    --radius: var(--m-radius);
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body.Notes {
+    display: flex;
+    flex-direction: column;
+}
+
+.Notes #page {
+    flex: 1;
+    min-height: 0;
+}

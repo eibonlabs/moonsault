@@ -1,0 +1,31 @@
+[
+    { "name": "Laptop, 14-inch", "tag": "LT-001", "category": "laptop", "location": "Cabinet A, shelf 1", "description": "16 GB of memory, 512 GB drive. Charger in the sleeve.", "condition": "good",
+      "history": [
+        { "person": "Maya Torres", "outDay": -40, "dueDay": -33, "inDay": -34, "condition": "good", "note": "Battery at 80%." },
+        { "person": "Sam Okafor", "outDay": -3, "dueDay": 4 }
+      ] },
+    { "name": "Laptop, 16-inch workstation", "tag": "LT-002", "category": "laptop", "location": "Cabinet A, shelf 1", "description": "For video editing and CAD. 230 W charger.", "condition": "good",
+      "history": [] },
+    { "name": "Two-way radio, set of 4", "tag": "RD-010", "category": "radio", "location": "Cabinet B, shelf 2", "description": "Four handsets, a charging base, and belt clips.", "condition": "good",
+      "history": [
+        { "person": "Priya Shah", "outDay": -12, "dueDay": -5 }
+      ] },
+    { "name": "Base station radio", "tag": "RD-014", "category": "radio", "location": "Cabinet B, shelf 3", "description": "Desk microphone included.", "condition": "repair",
+      "history": [
+        { "person": "Luis Vega", "outDay": -20, "dueDay": -15, "inDay": -14, "condition": "repair", "note": "The volume knob is loose." }
+      ] },
+    { "name": "Mirrorless camera with 24-70 mm lens", "tag": "CM-003", "category": "camera", "location": "Cabinet C, shelf 1", "description": "Two batteries and a 128 GB card in the case.", "condition": "good",
+      "history": [
+        { "person": "Hannah Kim", "outDay": -30, "dueDay": -28, "inDay": -28, "condition": "good" }
+      ] },
+    { "name": "Action camera", "tag": "CM-007", "category": "camera", "location": "Cabinet C, shelf 2", "description": "Waterproof case and a helmet mount.", "condition": "damaged",
+      "history": [
+        { "person": "Sam Okafor", "outDay": -60, "dueDay": -50, "inDay": -49, "condition": "damaged", "note": "The screen is cracked; it still records." }
+      ] },
+    { "name": "Digital multimeter", "tag": "TG-021", "category": "testGear", "location": "Lab, drawer 4", "description": "Leads and a spare fuse in the pouch.", "condition": "good",
+      "history": [
+        { "person": "Maya Torres", "outDay": -1, "dueDay": 0 }
+      ] },
+    { "name": "Oscilloscope, 4 channels", "tag": "TG-025", "category": "testGear", "location": "Lab, bench 2", "description": "100 MHz. Four probes.", "condition": "good",
+      "history": [] }
+]

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>moonsault wiki</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="/favicon.png">
+    <!-- the site's theme, from the development server (the wiki still reads well without it, e.g. served on its own) -->
+    <link rel="stylesheet" href="/assets/css/theme.css">
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="viewer/viewer.css">
+    <!-- the bar across moonsault's own pages, with the theme switch (not there when the wiki is served on its own) -->
+    <script type="module" src="/lib/site-bar.js"></script>
+</head>
+
+<body>
+    <m-site-bar></m-site-bar>
+    <div class="wiki">
+    <aside class="sidebar">
+        <div class="sidebar-top">
+            <a class="wiki-title" href="#Home">moonsault <span>wiki</span></a>
+        </div>
+        <input type="search" id="page-filter" placeholder="Find a page" aria-label="Find a page" autocomplete="off">
+        <nav id="sidebar" aria-label="Wiki pages"></nav>
+        <p id="no-pages" hidden>No page has that in its name.</p>
+    </aside>
+    <main id="content">
+        <noscript>JavaScript is needed to show the wiki here. The pages are Markdown files in this folder, and can also be read in any text editor.</noscript>
+    </main>
+    </div>
+    <script type="module" src="viewer/viewer.js"></script>
+</body>
+
+</html>

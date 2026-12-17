@@ -1,0 +1,192 @@
+/*
+ * Night ops: for operations and command-and-control screens, made for dark
+ * mode first. Amber and phosphor green on near-black, compact type and
+ * spacing to fit more on screen, small corners, quick motion, and a faint
+ * grid behind the desktop. Light mode is its daytime version.
+ *
+ * A theme sets only the Default theme's custom properties
+ * (assets/css/theme.css), and only those it changes. Colours are set for
+ * light mode in the first block and for dark mode in the other two, which
+ * must stay the same. See the Making a Theme page in the wiki.
+ */
+
+/* ---- light, and what's the same in both modes ---- */
+:root[data-theme="night-ops"] {
+    /* compact: smaller type and spacing, small corners, quick motion */
+    --m-font-size: 13px;
+    --m-font-size-sm: 11.5px;
+    --m-font-size-lg: 15px;
+    --m-font-size-xl: 18px;
+    --m-font-size-2xl: 22px;
+    --m-line-height: 1.4;
+    --m-space-1: 3px;
+    --m-space-2: 6px;
+    --m-space-3: 9px;
+    --m-space-4: 12px;
+    --m-space-5: 18px;
+    --m-space-6: 24px;
+    --m-radius-sm: 2px;
+    --m-radius: 3px;
+    --m-radius-lg: 4px;
+    --m-control-height: 28px;
+    --m-duration: 0.1s;
+
+    color-scheme: light;
+
+    --m-bg: #e9e7e1;
+    --m-surface: #f7f6f2;
+    --m-surface-raised: #ffffff;
+    --m-surface-sunken: #e1ded6;
+    --m-hover: rgba(40, 35, 20, 0.06);
+    --m-border: #cfcabd;
+    --m-border-strong: #ada594;
+
+    --m-text: #17150f;
+    --m-text-muted: #4d483c;
+    --m-text-faint: #686153;
+
+    --m-accent: #855000;
+    --m-accent-hover: #6f4300;
+    --m-accent-soft: rgba(133, 80, 0, 0.12);
+    --m-on-accent: #ffffff;
+    --m-teal: #1d6b3a;
+    --m-teal-soft: rgba(29, 107, 58, 0.11);
+    --m-violet: #5a4a9a;
+    --m-violet-soft: rgba(90, 74, 154, 0.1);
+
+    --m-danger: #b0261c;
+    --m-danger-soft: rgba(176, 38, 28, 0.1);
+    --m-success: #1d6b3a;
+    --m-success-soft: rgba(29, 107, 58, 0.11);
+    --m-warning: #8f4a00;
+    --m-warning-soft: rgba(143, 74, 0, 0.12);
+
+    --m-focus: #b36d00;
+    --m-selection: rgba(179, 109, 0, 0.22);
+
+    --m-gradient-raised: linear-gradient(180deg, #ffffff 0%, #f7f6f2 100%);
+    --m-gradient-accent: linear-gradient(180deg, #925900 0%, #7a4900 100%);
+    --m-gradient-accent-hover: linear-gradient(180deg, #7f4d00 0%, #683e00 100%);
+    --m-gradient-bar: linear-gradient(180deg, #f3f1ec 0%, #e9e6df 100%);
+
+    /* a faint grid, like a plotting table */
+    --m-backdrop:
+        repeating-linear-gradient(0deg, rgba(60, 50, 30, 0.07) 0 1px, transparent 1px 48px),
+        repeating-linear-gradient(90deg, rgba(60, 50, 30, 0.07) 0 1px, transparent 1px 48px),
+        radial-gradient(ellipse 50% 50% at 50% 50%, rgba(200, 140, 40, 0.12), transparent 70%),
+        linear-gradient(160deg, #ecebe6 0%, #dedad0 100%);
+
+    --m-shadow-sm: 0 1px 1px rgba(30, 25, 10, 0.08);
+    --m-shadow: 0 2px 8px rgba(30, 25, 10, 0.1), 0 1px 2px rgba(30, 25, 10, 0.08);
+    --m-shadow-lg: 0 10px 28px rgba(30, 25, 10, 0.16), 0 2px 4px rgba(30, 25, 10, 0.08);
+    --m-selected-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 40%, transparent);
+}
+
+/* ---- dark: chosen, or the system's when nothing is chosen (keep the two blocks the same) ---- */
+:root[data-theme="night-ops"][data-mode="dark"] {
+    color-scheme: dark;
+
+    --m-bg: #07090a;
+    --m-surface: #0e1214;
+    --m-surface-raised: #131819;
+    --m-surface-sunken: #0a0d0e;
+    --m-hover: rgba(255, 190, 90, 0.06);
+    --m-border: #1f2629;
+    --m-border-strong: #2e383c;
+
+    --m-text: #e8e4d8;
+    --m-text-muted: #a39d8c;
+    --m-text-faint: #858070;
+
+    --m-accent: #f2a93b;
+    --m-accent-hover: #ffbe5c;
+    --m-accent-soft: rgba(242, 169, 59, 0.14);
+    --m-on-accent: #1a1000;
+    --m-teal: #4bd18a;
+    --m-teal-soft: rgba(75, 209, 138, 0.13);
+    --m-violet: #a596f2;
+    --m-violet-soft: rgba(165, 150, 242, 0.14);
+
+    --m-danger: #ff6a5c;
+    --m-danger-soft: rgba(255, 106, 92, 0.14);
+    --m-success: #4bd18a;
+    --m-success-soft: rgba(75, 209, 138, 0.13);
+    --m-warning: #ffd75e;
+    --m-warning-soft: rgba(255, 215, 94, 0.13);
+
+    --m-focus: #ffbe5c;
+    --m-selection: rgba(242, 169, 59, 0.3);
+
+    --m-gradient-raised: linear-gradient(180deg, #151b1d 0%, #121718 100%);
+    --m-gradient-accent: linear-gradient(180deg, #f5b04a 0%, #e09a2c 100%);
+    --m-gradient-accent-hover: linear-gradient(180deg, #ffc265 0%, #f0aa3e 100%);
+    --m-gradient-bar: linear-gradient(180deg, #101517 0%, #0b0f10 100%);
+
+    /* a phosphor grid, like a radar screen */
+    --m-backdrop:
+        repeating-linear-gradient(0deg, rgba(75, 209, 138, 0.07) 0 1px, transparent 1px 48px),
+        repeating-linear-gradient(90deg, rgba(75, 209, 138, 0.07) 0 1px, transparent 1px 48px),
+        radial-gradient(circle at 50% 50%, rgba(75, 209, 138, 0.1) 0, transparent 60%),
+        radial-gradient(ellipse 40% 35% at 85% 15%, rgba(242, 169, 59, 0.1), transparent 70%),
+        linear-gradient(160deg, #050708 0%, #0a1110 55%, #060808 100%);
+
+    --m-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.5);
+    --m-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4);
+    --m-shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(0, 0, 0, 0.45);
+    --m-selected-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 45%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="night-ops"]:not([data-mode="light"]) {
+        color-scheme: dark;
+
+        --m-bg: #07090a;
+        --m-surface: #0e1214;
+        --m-surface-raised: #131819;
+        --m-surface-sunken: #0a0d0e;
+        --m-hover: rgba(255, 190, 90, 0.06);
+        --m-border: #1f2629;
+        --m-border-strong: #2e383c;
+
+        --m-text: #e8e4d8;
+        --m-text-muted: #a39d8c;
+        --m-text-faint: #858070;
+
+        --m-accent: #f2a93b;
+        --m-accent-hover: #ffbe5c;
+        --m-accent-soft: rgba(242, 169, 59, 0.14);
+        --m-on-accent: #1a1000;
+        --m-teal: #4bd18a;
+        --m-teal-soft: rgba(75, 209, 138, 0.13);
+        --m-violet: #a596f2;
+        --m-violet-soft: rgba(165, 150, 242, 0.14);
+
+        --m-danger: #ff6a5c;
+        --m-danger-soft: rgba(255, 106, 92, 0.14);
+        --m-success: #4bd18a;
+        --m-success-soft: rgba(75, 209, 138, 0.13);
+        --m-warning: #ffd75e;
+        --m-warning-soft: rgba(255, 215, 94, 0.13);
+
+        --m-focus: #ffbe5c;
+        --m-selection: rgba(242, 169, 59, 0.3);
+
+        --m-gradient-raised: linear-gradient(180deg, #151b1d 0%, #121718 100%);
+        --m-gradient-accent: linear-gradient(180deg, #f5b04a 0%, #e09a2c 100%);
+        --m-gradient-accent-hover: linear-gradient(180deg, #ffc265 0%, #f0aa3e 100%);
+        --m-gradient-bar: linear-gradient(180deg, #101517 0%, #0b0f10 100%);
+
+        /* a phosphor grid, like a radar screen */
+        --m-backdrop:
+            repeating-linear-gradient(0deg, rgba(75, 209, 138, 0.07) 0 1px, transparent 1px 48px),
+            repeating-linear-gradient(90deg, rgba(75, 209, 138, 0.07) 0 1px, transparent 1px 48px),
+            radial-gradient(circle at 50% 50%, rgba(75, 209, 138, 0.1) 0, transparent 60%),
+            radial-gradient(ellipse 40% 35% at 85% 15%, rgba(242, 169, 59, 0.1), transparent 70%),
+            linear-gradient(160deg, #050708 0%, #0a1110 55%, #060808 100%);
+
+        --m-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.5);
+        --m-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4);
+        --m-shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(0, 0, 0, 0.45);
+        --m-selected-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 45%, transparent);
+    }
+}

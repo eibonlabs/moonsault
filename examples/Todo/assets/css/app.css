@@ -1,0 +1,53 @@
+/* styles for the whole app. Colours, type, buttons, and form fields come
+   from the site's theme (assets/css/theme.css and base.css, through
+   framework.css), in light and dark mode. Use its custom properties here and
+   in components, e.g. color: var(--m-text-muted), and set any of them to
+   change the theme for this app only, e.g. :root { --m-accent: #0a8f6a; } */
+
+html,
+body {
+    height: 100%;
+}
+
+body.Todo {
+    display: flex;
+    flex-direction: column;
+}
+
+.Todo #page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    overflow: auto;
+    padding: var(--m-space-5);
+}
+
+/* transition away from a page */
+@keyframes out {
+    0% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.Todo #page[data-transition="out"] {
+    animation: out 0.2s forwards;
+}
+
+/* transition into a page */
+@keyframes in {
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.Todo #page[data-transition="in"] {
+    animation: in 0.2s forwards;
+}

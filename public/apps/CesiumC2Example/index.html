@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Cesium C2 Example</title>
+    <meta name="description" content="A command-and-control view: a full-window Cesium globe with simulated tracks, and movable panels for tracks, details, layers, and events.">
+    <!-- on a desktop: "multiple" opens a new window each time the app is chosen, "single" brings its one window to the front -->
+    <meta name="moonsault-instances" content="single">
+    <!-- the Content Security Policy this app needs (Cesium compiles WebAssembly), shown when it's installed -->
+    <meta name="moonsault-csp" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'">
+    <meta name="author" content="EIBON.labs">
+    <meta name="viewport" content="width=device-width">
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="../../assets/css/framework.css">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <!-- added by the moonsault build: load all of the app's modules at once -->
+    <link rel="modulepreload" href="app.js">
+    <link rel="modulepreload" href="../../lib/moonsault.js">
+    <link rel="modulepreload" href="config.js">
+    <link rel="modulepreload" href="localization.js">
+    <link rel="modulepreload" href="routes.js">
+    <link rel="modulepreload" href="../../lib/router.js">
+    <link rel="modulepreload" href="../../lib/parser.js">
+    <link rel="modulepreload" href="../../lib/localize.js">
+    <link rel="modulepreload" href="../../lib/utils.js">
+    <link rel="modulepreload" href="../../lib/theme.js">
+    <link rel="modulepreload" href="pages/Error/index.js">
+    <link rel="modulepreload" href="pages/Operations/index.js">
+    <link rel="modulepreload" href="../../assets/themes/themes.js">
+    <link rel="modulepreload" href="pages/Error/html.js">
+    <link rel="modulepreload" href="pages/Error/css.js">
+    <link rel="modulepreload" href="../../lib/windows.js">
+    <link rel="modulepreload" href="pages/Operations/html.js">
+    <link rel="modulepreload" href="pages/Operations/css.js">
+    <link rel="modulepreload" href="components/Globe/index.js">
+    <link rel="modulepreload" href="components/StatusBar/index.js">
+    <link rel="modulepreload" href="components/TrackList/index.js">
+    <link rel="modulepreload" href="components/TrackDetails/index.js">
+    <link rel="modulepreload" href="components/Layers/index.js">
+    <link rel="modulepreload" href="components/EventLog/index.js">
+    <link rel="modulepreload" href="tracks.js">
+    <link rel="modulepreload" href="../../lib/window-layout.js">
+    <link rel="modulepreload" href="components/Globe/html.js">
+    <link rel="modulepreload" href="components/Globe/css.js">
+    <link rel="modulepreload" href="components/StatusBar/html.js">
+    <link rel="modulepreload" href="components/StatusBar/css.js">
+    <link rel="modulepreload" href="components/TrackList/html.js">
+    <link rel="modulepreload" href="components/TrackList/css.js">
+    <link rel="modulepreload" href="components/TrackDetails/html.js">
+    <link rel="modulepreload" href="components/TrackDetails/css.js">
+    <link rel="modulepreload" href="components/Layers/html.js">
+    <link rel="modulepreload" href="components/Layers/css.js">
+    <link rel="modulepreload" href="components/EventLog/html.js">
+    <link rel="modulepreload" href="components/EventLog/css.js">
+</head>
+
+<body class="CesiumC2Example" data-app="CesiumC2Example">
+
+</body>
+<noscript>JavaScript is required in order to run this application.</noscript>
+<script type="module" src="../../lib/moonsault.js" defer></script>
+
+</html>

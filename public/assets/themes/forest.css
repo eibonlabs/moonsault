@@ -1,0 +1,175 @@
+/*
+ * Forest: warm and natural. Greens and earthy neutrals, softer and rounder
+ * corners, slightly taller controls, and a leafy backdrop for the desktop.
+ *
+ * A theme sets only the Default theme's custom properties
+ * (assets/css/theme.css), and only those it changes. Colours are set for
+ * light mode in the first block and for dark mode in the other two, which
+ * must stay the same. See the Making a Theme page in the wiki.
+ */
+
+/* ---- light, and what's the same in both modes ---- */
+:root[data-theme="forest"] {
+    /* shapes: softer, rounder corners and roomier controls */
+    --m-radius-sm: 6px;
+    --m-radius: 10px;
+    --m-radius-lg: 16px;
+    --m-control-height: 36px;
+
+    color-scheme: light;
+
+    --m-bg: #eef0e6;
+    --m-surface: #fbfbf6;
+    --m-surface-raised: #ffffff;
+    --m-surface-sunken: #e6e9dc;
+    --m-hover: rgba(40, 60, 30, 0.06);
+    --m-border: #d3d8c4;
+    --m-border-strong: #b3bc9f;
+
+    --m-text: #1e2a1f;
+    --m-text-muted: #4b5a47;
+    --m-text-faint: #616b5b;
+
+    --m-accent: #286e46;
+    --m-accent-hover: #236340;
+    --m-accent-soft: rgba(40, 110, 70, 0.12);
+    --m-on-accent: #ffffff;
+    --m-teal: #1d6d68;
+    --m-teal-soft: rgba(29, 109, 104, 0.11);
+    --m-violet: #8a3f6e;
+    --m-violet-soft: rgba(138, 63, 110, 0.1);
+
+    --m-danger: #b0361f;
+    --m-danger-soft: rgba(176, 54, 31, 0.1);
+    --m-success: #376e1e;
+    --m-success-soft: rgba(55, 110, 30, 0.12);
+    --m-warning: #875800;
+    --m-warning-soft: rgba(135, 88, 0, 0.12);
+
+    --m-focus: #286e46;
+    --m-selection: rgba(40, 110, 70, 0.2);
+
+    --m-gradient-raised: linear-gradient(180deg, #ffffff 0%, #f5f6ee 100%);
+    --m-gradient-accent: linear-gradient(180deg, #33885a 0%, #276c45 100%);
+    --m-gradient-accent-hover: linear-gradient(180deg, #2b7a4f 0%, #205c3a 100%);
+    --m-gradient-bar: linear-gradient(180deg, #f8f9f1 0%, #edf0e3 100%);
+
+    /* sunlight through leaves */
+    --m-backdrop:
+        radial-gradient(ellipse 50% 45% at 12% 15%, rgba(120, 170, 80, 0.3), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 85% 80%, rgba(200, 150, 60, 0.22), transparent 70%),
+        radial-gradient(ellipse 30% 30% at 60% 30%, rgba(60, 130, 90, 0.16), transparent 70%),
+        linear-gradient(155deg, #eef3e2 0%, #dfe9d0 50%, #ece4cf 100%);
+
+    --m-shadow-sm: 0 1px 2px rgba(40, 48, 30, 0.08);
+    --m-shadow: 0 4px 14px rgba(40, 48, 30, 0.1), 0 1px 3px rgba(40, 48, 30, 0.08);
+    --m-shadow-lg: 0 16px 40px rgba(40, 48, 30, 0.16), 0 2px 6px rgba(40, 48, 30, 0.08);
+    --m-selected-shadow: inset 0 1px 3px rgba(40, 48, 30, 0.18), inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 16%, transparent);
+}
+
+/* ---- dark: chosen, or the system's when nothing is chosen (keep the two blocks the same) ---- */
+:root[data-theme="forest"][data-mode="dark"] {
+    color-scheme: dark;
+
+    --m-bg: #0d130e;
+    --m-surface: #141c15;
+    --m-surface-raised: #1a241b;
+    --m-surface-sunken: #0f1610;
+    --m-hover: rgba(190, 230, 170, 0.06);
+    --m-border: #253226;
+    --m-border-strong: #354636;
+
+    --m-text: #e4ecdf;
+    --m-text-muted: #a3b39c;
+    --m-text-faint: #7d8d76;
+
+    --m-accent: #6cc58f;
+    --m-accent-hover: #86d3a4;
+    --m-accent-soft: rgba(108, 197, 143, 0.15);
+    --m-on-accent: #0d130e;
+    --m-teal: #4cb8ab;
+    --m-teal-soft: rgba(76, 184, 171, 0.14);
+    --m-violet: #d08ab8;
+    --m-violet-soft: rgba(208, 138, 184, 0.15);
+
+    --m-danger: #ef7a62;
+    --m-danger-soft: rgba(239, 122, 98, 0.15);
+    --m-success: #8fcf5f;
+    --m-success-soft: rgba(143, 207, 95, 0.14);
+    --m-warning: #e3b04f;
+    --m-warning-soft: rgba(227, 176, 79, 0.14);
+
+    --m-focus: #86d3a4;
+    --m-selection: rgba(108, 197, 143, 0.3);
+
+    --m-gradient-raised: linear-gradient(180deg, #1d281e 0%, #1a241b 100%);
+    --m-gradient-accent: linear-gradient(180deg, #74cb96 0%, #5cb57f 100%);
+    --m-gradient-accent-hover: linear-gradient(180deg, #86d3a4 0%, #6cc58f 100%);
+    --m-gradient-bar: linear-gradient(180deg, #18211a 0%, #131b14 100%);
+
+    /* moonlight through leaves */
+    --m-backdrop:
+        radial-gradient(ellipse 45% 40% at 10% 14%, rgba(60, 140, 70, 0.45), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 86% 78%, rgba(160, 110, 30, 0.3), transparent 70%),
+        radial-gradient(ellipse 50% 45% at 50% 50%, rgba(30, 100, 70, 0.35), transparent 75%),
+        linear-gradient(150deg, #050a06 0%, #0d2414 45%, #1a2a12 75%, #0a0d06 100%);
+
+    --m-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --m-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+    --m-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+    --m-selected-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 24%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="forest"]:not([data-mode="light"]) {
+        color-scheme: dark;
+
+        --m-bg: #0d130e;
+        --m-surface: #141c15;
+        --m-surface-raised: #1a241b;
+        --m-surface-sunken: #0f1610;
+        --m-hover: rgba(190, 230, 170, 0.06);
+        --m-border: #253226;
+        --m-border-strong: #354636;
+
+        --m-text: #e4ecdf;
+        --m-text-muted: #a3b39c;
+        --m-text-faint: #7d8d76;
+
+        --m-accent: #6cc58f;
+        --m-accent-hover: #86d3a4;
+        --m-accent-soft: rgba(108, 197, 143, 0.15);
+        --m-on-accent: #0d130e;
+        --m-teal: #4cb8ab;
+        --m-teal-soft: rgba(76, 184, 171, 0.14);
+        --m-violet: #d08ab8;
+        --m-violet-soft: rgba(208, 138, 184, 0.15);
+
+        --m-danger: #ef7a62;
+        --m-danger-soft: rgba(239, 122, 98, 0.15);
+        --m-success: #8fcf5f;
+        --m-success-soft: rgba(143, 207, 95, 0.14);
+        --m-warning: #e3b04f;
+        --m-warning-soft: rgba(227, 176, 79, 0.14);
+
+        --m-focus: #86d3a4;
+        --m-selection: rgba(108, 197, 143, 0.3);
+
+        --m-gradient-raised: linear-gradient(180deg, #1d281e 0%, #1a241b 100%);
+        --m-gradient-accent: linear-gradient(180deg, #74cb96 0%, #5cb57f 100%);
+        --m-gradient-accent-hover: linear-gradient(180deg, #86d3a4 0%, #6cc58f 100%);
+        --m-gradient-bar: linear-gradient(180deg, #18211a 0%, #131b14 100%);
+
+        /* moonlight through leaves */
+        --m-backdrop:
+            radial-gradient(ellipse 45% 40% at 10% 14%, rgba(60, 140, 70, 0.45), transparent 70%),
+            radial-gradient(ellipse 40% 35% at 86% 78%, rgba(160, 110, 30, 0.3), transparent 70%),
+            radial-gradient(ellipse 50% 45% at 50% 50%, rgba(30, 100, 70, 0.35), transparent 75%),
+            linear-gradient(150deg, #050a06 0%, #0d2414 45%, #1a2a12 75%, #0a0d06 100%);
+
+        --m-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+        --m-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+        --m-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+        --m-selected-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 24%, transparent);
+    }
+}

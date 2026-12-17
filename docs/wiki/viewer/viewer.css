@@ -1,0 +1,275 @@
+/*
+ * The wiki viewer's layout, on the site's theme: index.html links theme.css
+ * and base.css (which style the text, links, code, and tables) before this
+ * file. Every --m-* property has a fallback, so the wiki still reads well
+ * where the theme isn't served (the folder on any web server).
+ */
+
+html {
+    min-height: 100%;
+    color-scheme: light dark;
+    background: var(--m-backdrop, Canvas) fixed;
+}
+
+body {
+    margin: 0;
+    background: transparent;
+    font-family: var(--m-font, system-ui, sans-serif);
+    line-height: var(--m-line-height, 1.6);
+}
+
+/* the bar across moonsault's own pages; served on its own, the wiki has none */
+m-site-bar:not(:defined) {
+    display: none;
+}
+
+.wiki {
+    display: grid;
+    grid-template-columns: 19rem minmax(0, 1fr);
+    gap: var(--m-space-4, 16px);
+    align-items: start;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: var(--m-space-4, 16px);
+}
+
+.sidebar,
+#content {
+    background: var(--m-surface, Canvas);
+    border: 1px solid var(--m-border, #8884);
+    border-radius: var(--m-radius-lg, 12px);
+    box-shadow: var(--m-shadow-sm, none);
+}
+
+.sidebar {
+    /* kept on screen below the site's bar */
+    position: sticky;
+    top: calc(var(--m-site-bar-height, 0px) + var(--m-space-4, 16px));
+    max-height: calc(100vh - var(--m-site-bar-height, 0px) - 2 * var(--m-space-4, 16px));
+    overflow-y: auto;
+    padding: var(--m-space-3, 12px);
+    font-size: var(--m-font-size-sm, 0.92rem);
+}
+
+/* the wiki's own title, only when it's served on its own (the site's bar says "moonsault wiki") */
+.sidebar-top {
+    display: none;
+}
+
+.no-theme .sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--m-space-2, 8px);
+    margin-bottom: var(--m-space-3, 12px);
+    padding: 0 var(--m-space-2, 8px) var(--m-space-3, 12px);
+    border-bottom: 1px solid var(--m-border, #8884);
+}
+
+.wiki-title {
+    color: var(--m-text, CanvasText);
+    font-size: var(--m-font-size-lg, 1.1rem);
+    font-weight: var(--m-font-weight-strong, 600);
+    text-decoration: none;
+}
+
+.wiki-title span {
+    color: var(--m-text-faint, GrayText);
+    font-weight: normal;
+}
+
+#page-filter {
+    width: 100%;
+    margin: 0 0 var(--m-space-2, 8px);
+}
+
+#no-pages {
+    margin: var(--m-space-2, 8px);
+    color: var(--m-text-muted, GrayText);
+}
+
+/* a group of pages: a heading that opens and closes the list under it */
+#sidebar .group {
+    margin: 0;
+    border: none;
+    border-top: 1px solid var(--m-border, #8884);
+    border-radius: 0;
+}
+
+#sidebar .group > :not(summary) {
+    margin: 0;
+}
+
+#sidebar > .group:first-of-type {
+    margin-top: var(--m-space-2, 8px);
+}
+
+#sidebar summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--m-space-2, 8px);
+    border-radius: var(--m-radius-sm, 6px);
+    font-size: 0.75rem;
+    font-weight: var(--m-font-weight-strong, 600);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--m-text-muted, GrayText);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    border-bottom: none;
+    margin: var(--m-space-1, 4px) 0;
+}
+
+#sidebar summary::-webkit-details-marker {
+    display: none;
+}
+
+#sidebar summary:hover {
+    color: var(--m-text, CanvasText);
+    background: var(--m-hover, #8882);
+}
+
+/* a chevron that points down when the group is open */
+#sidebar summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-right: 4px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform var(--m-duration, 0.15s) var(--m-ease, ease);
+}
+
+#sidebar .group[open] > summary::after {
+    transform: rotate(45deg);
+}
+
+#sidebar .group > ul {
+    padding-bottom: var(--m-space-3, 12px);
+}
+
+#sidebar > ul {
+    margin-bottom: var(--m-space-1, 4px);
+}
+
+#sidebar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* pages under another page */
+#sidebar ul ul {
+    margin-left: var(--m-space-3, 12px);
+    padding-left: var(--m-space-2, 8px);
+    border-left: 1px solid var(--m-border, #8884);
+}
+
+#sidebar a {
+    display: block;
+    padding: 3px var(--m-space-2, 8px);
+    border-radius: var(--m-radius-sm, 6px);
+    color: var(--m-text, CanvasText);
+    text-decoration: none;
+}
+
+#sidebar a:hover {
+    background: var(--m-hover, #8882);
+}
+
+/* the page being read: pressed into the list, like the theme's other selected things */
+#sidebar a[aria-current="page"] {
+    background: var(--m-selected-background, #8883);
+    box-shadow: var(--m-selected-shadow, none);
+    color: var(--m-accent, LinkText);
+}
+
+#content {
+    min-width: 0;
+    padding: var(--m-space-6, 40px) clamp(var(--m-space-4, 16px), 5vw, var(--m-space-6, 40px));
+}
+
+/* a comfortable line length for reading; tables and code may be wider */
+#content > :is(p, ul, ol, blockquote, h1, h2, h3, h4) {
+    max-width: 52rem;
+}
+
+#content > h1:first-child {
+    margin-top: 0;
+}
+
+#content h2 {
+    margin-top: var(--m-space-6, 40px);
+    padding-bottom: var(--m-space-2, 8px);
+    border-bottom: 1px solid var(--m-border, #8884);
+}
+
+#content h3 {
+    margin-top: var(--m-space-5, 28px);
+}
+
+#content img {
+    max-width: 100%;
+}
+
+#content pre {
+    overflow-x: auto;
+}
+
+/* wide tables scroll instead of widening the page */
+#content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* where something is defined, in the API reference */
+#content sub {
+    color: var(--m-text-muted, GrayText);
+}
+
+/* without the theme (the wiki served on its own), plain styles for code and tables */
+.no-theme :is(code, pre) {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: #8882;
+    border-radius: 4px;
+}
+
+.no-theme code {
+    padding: 0.1em 0.3em;
+}
+
+.no-theme pre {
+    padding: 1rem;
+}
+
+.no-theme pre code {
+    padding: 0;
+    background: none;
+}
+
+.no-theme table {
+    border-collapse: collapse;
+}
+
+.no-theme :is(th, td) {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #8884;
+    text-align: left;
+    vertical-align: top;
+}
+
+@media (max-width: 800px) {
+    .wiki {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sidebar {
+        position: static;
+        max-height: 50vh;
+    }
+}

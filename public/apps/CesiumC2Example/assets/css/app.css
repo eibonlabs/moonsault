@@ -1,0 +1,63 @@
+/* styles for the whole app. Colours, type, buttons, and form fields come
+   from the site's theme (assets/css/theme.css and base.css, through
+   framework.css), in light and dark mode. The panels over the globe use the
+   theme's colours, made a little see-through. */
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+/* the panels: the theme's windows, see-through and blurred over the globe */
+.operations-desktop {
+    --m-window-background: color-mix(in srgb, var(--m-surface) 86%, transparent);
+    --m-window-titlebar-background: color-mix(in srgb, var(--m-surface-raised) 78%, transparent);
+    --m-window-active-titlebar-background: linear-gradient(180deg,
+        color-mix(in srgb, var(--m-accent) 22%, color-mix(in srgb, var(--m-surface-raised) 80%, transparent)) 0%,
+        color-mix(in srgb, var(--m-surface-raised) 80%, transparent) 100%);
+    --m-window-border: color-mix(in srgb, var(--m-border-strong) 80%, transparent);
+}
+
+.operations-desktop > m-window {
+    backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* the taskbar along the bottom, see-through like the status bar */
+.operations-taskbar {
+    --m-taskbar-background: color-mix(in srgb, var(--m-surface) 82%, transparent);
+    backdrop-filter: blur(12px);
+    /* a shadow, not a border, so the buttons sit on whole pixels */
+    box-shadow: inset 0 1px 0 var(--m-border);
+}
+
+/* transition away from a page */
+@keyframes out {
+    0% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+#page[data-transition="out"] {
+    animation: out 0.2s forwards;
+}
+
+/* transition into a page */
+@keyframes in {
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+#page[data-transition="in"] {
+    animation: in 0.3s forwards;
+}

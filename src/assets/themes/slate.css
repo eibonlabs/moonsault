@@ -1,0 +1,167 @@
+/*
+ * Slate: quiet and professional. Neutral greys, a muted indigo accent,
+ * tighter corners, and flat surfaces: the gradients are a single colour, and
+ * the shadows are slight.
+ *
+ * A theme sets only the Default theme's custom properties
+ * (assets/css/theme.css), and only those it changes. Colours are set for
+ * light mode in the first block and for dark mode in the other two, which
+ * must stay the same. See the Making a Theme page in the wiki.
+ */
+
+/* ---- light, and what's the same in both modes ---- */
+:root[data-theme="slate"] {
+    /* shapes: tighter corners */
+    --m-radius-sm: 3px;
+    --m-radius: 4px;
+    --m-radius-lg: 6px;
+
+    color-scheme: light;
+
+    --m-bg: #f3f4f6;
+    --m-surface: #ffffff;
+    --m-surface-raised: #ffffff;
+    --m-surface-sunken: #eceef2;
+    --m-hover: rgba(30, 34, 45, 0.05);
+    --m-border: #d9dde4;
+    --m-border-strong: #b8bfcb;
+
+    --m-text: #1b1f27;
+    --m-text-muted: #4f5767;
+    --m-text-faint: #656c79;
+
+    --m-accent: #4a4fc4;
+    --m-accent-hover: #3d41a8;
+    --m-accent-soft: rgba(74, 79, 196, 0.1);
+    --m-on-accent: #ffffff;
+    --m-teal: #0f6f7a;
+    --m-teal-soft: rgba(15, 111, 122, 0.1);
+    --m-violet: #7b3f8f;
+    --m-violet-soft: rgba(123, 63, 143, 0.1);
+
+    --m-danger: #b42335;
+    --m-danger-soft: rgba(180, 35, 53, 0.09);
+    --m-success: #1d7349;
+    --m-success-soft: rgba(29, 115, 73, 0.1);
+    --m-warning: #8f5a00;
+    --m-warning-soft: rgba(143, 90, 0, 0.11);
+
+    --m-focus: #4a4fc4;
+    --m-selection: rgba(74, 79, 196, 0.18);
+
+    /* flat: each gradient is one colour */
+    --m-gradient-raised: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
+    --m-gradient-accent: linear-gradient(180deg, #4a4fc4 0%, #4a4fc4 100%);
+    --m-gradient-accent-hover: linear-gradient(180deg, #3d41a8 0%, #3d41a8 100%);
+    --m-gradient-bar: linear-gradient(180deg, #f8f9fa 0%, #f8f9fa 100%);
+
+    --m-backdrop:
+        radial-gradient(ellipse 60% 50% at 82% 8%, rgba(74, 79, 196, 0.08), transparent 70%),
+        linear-gradient(160deg, #eef0f4 0%, #dde1e8 100%);
+
+    --m-shadow-sm: 0 1px 1px rgba(20, 24, 32, 0.06);
+    --m-shadow: 0 2px 6px rgba(20, 24, 32, 0.08), 0 1px 2px rgba(20, 24, 32, 0.06);
+    --m-shadow-lg: 0 10px 28px rgba(20, 24, 32, 0.14), 0 2px 4px rgba(20, 24, 32, 0.06);
+    --m-selected-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 30%, transparent);
+}
+
+/* ---- dark: chosen, or the system's when nothing is chosen (keep the two blocks the same) ---- */
+:root[data-theme="slate"][data-mode="dark"] {
+    color-scheme: dark;
+
+    --m-bg: #121419;
+    --m-surface: #1a1d23;
+    --m-surface-raised: #20242b;
+    --m-surface-sunken: #15171c;
+    --m-hover: rgba(200, 210, 230, 0.05);
+    --m-border: #2b2f37;
+    --m-border-strong: #3c414b;
+
+    --m-text: #e6e8ec;
+    --m-text-muted: #a1a8b5;
+    --m-text-faint: #848b97;
+
+    --m-accent: #9196f2;
+    --m-accent-hover: #a8acf6;
+    --m-accent-soft: rgba(145, 150, 242, 0.15);
+    --m-on-accent: #121419;
+    --m-teal: #56bcc6;
+    --m-teal-soft: rgba(86, 188, 198, 0.14);
+    --m-violet: #c48fd9;
+    --m-violet-soft: rgba(196, 143, 217, 0.15);
+
+    --m-danger: #f07482;
+    --m-danger-soft: rgba(240, 116, 130, 0.14);
+    --m-success: #52c28e;
+    --m-success-soft: rgba(82, 194, 142, 0.14);
+    --m-warning: #e0aa4a;
+    --m-warning-soft: rgba(224, 170, 74, 0.14);
+
+    --m-focus: #9196f2;
+    --m-selection: rgba(145, 150, 242, 0.3);
+
+    --m-gradient-raised: linear-gradient(180deg, #20242b 0%, #20242b 100%);
+    --m-gradient-accent: linear-gradient(180deg, #9196f2 0%, #9196f2 100%);
+    --m-gradient-accent-hover: linear-gradient(180deg, #a8acf6 0%, #a8acf6 100%);
+    --m-gradient-bar: linear-gradient(180deg, #1c1f25 0%, #1c1f25 100%);
+
+    --m-backdrop:
+        radial-gradient(ellipse 60% 50% at 82% 8%, rgba(145, 150, 242, 0.1), transparent 70%),
+        linear-gradient(160deg, #16181d 0%, #0d0f12 100%);
+
+    --m-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.35);
+    --m-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --m-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.3);
+    --m-selected-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 40%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="slate"]:not([data-mode="light"]) {
+        color-scheme: dark;
+
+        --m-bg: #121419;
+        --m-surface: #1a1d23;
+        --m-surface-raised: #20242b;
+        --m-surface-sunken: #15171c;
+        --m-hover: rgba(200, 210, 230, 0.05);
+        --m-border: #2b2f37;
+        --m-border-strong: #3c414b;
+
+        --m-text: #e6e8ec;
+        --m-text-muted: #a1a8b5;
+        --m-text-faint: #848b97;
+
+        --m-accent: #9196f2;
+        --m-accent-hover: #a8acf6;
+        --m-accent-soft: rgba(145, 150, 242, 0.15);
+        --m-on-accent: #121419;
+        --m-teal: #56bcc6;
+        --m-teal-soft: rgba(86, 188, 198, 0.14);
+        --m-violet: #c48fd9;
+        --m-violet-soft: rgba(196, 143, 217, 0.15);
+
+        --m-danger: #f07482;
+        --m-danger-soft: rgba(240, 116, 130, 0.14);
+        --m-success: #52c28e;
+        --m-success-soft: rgba(82, 194, 142, 0.14);
+        --m-warning: #e0aa4a;
+        --m-warning-soft: rgba(224, 170, 74, 0.14);
+
+        --m-focus: #9196f2;
+        --m-selection: rgba(145, 150, 242, 0.3);
+
+        --m-gradient-raised: linear-gradient(180deg, #20242b 0%, #20242b 100%);
+        --m-gradient-accent: linear-gradient(180deg, #9196f2 0%, #9196f2 100%);
+        --m-gradient-accent-hover: linear-gradient(180deg, #a8acf6 0%, #a8acf6 100%);
+        --m-gradient-bar: linear-gradient(180deg, #1c1f25 0%, #1c1f25 100%);
+
+        --m-backdrop:
+            radial-gradient(ellipse 60% 50% at 82% 8%, rgba(145, 150, 242, 0.1), transparent 70%),
+            linear-gradient(160deg, #16181d 0%, #0d0f12 100%);
+
+        --m-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.35);
+        --m-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+        --m-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.3);
+        --m-selected-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 40%, transparent);
+    }
+}

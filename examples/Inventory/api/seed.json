@@ -1,0 +1,16 @@
+{
+    "items": [
+        { "id": 1, "sku": "CBL-USBC-2M", "name": "USB-C cable, 2 m", "category": "Cables", "quantity": 140, "reorderLevel": 50, "unitPrice": 6.5, "location": "A1" },
+        { "id": 2, "sku": "CBL-HDMI-3M", "name": "HDMI cable, 3 m", "category": "Cables", "quantity": 18, "reorderLevel": 25, "unitPrice": 9.25, "location": "A2" },
+        { "id": 3, "sku": "KBD-STD-US", "name": "Keyboard, US layout", "category": "Peripherals", "quantity": 32, "reorderLevel": 10, "unitPrice": 24, "location": "B1" },
+        { "id": 4, "sku": "MSE-OPT-01", "name": "Optical mouse", "category": "Peripherals", "quantity": 6, "reorderLevel": 15, "unitPrice": 12.75, "location": "B1" },
+        { "id": 5, "sku": "MON-24-FHD", "name": "Monitor, 24 in", "category": "Displays", "quantity": 9, "reorderLevel": 4, "unitPrice": 139, "location": "C3" },
+        { "id": 6, "sku": "DOC-USBC-01", "name": "USB-C dock", "category": "Peripherals", "quantity": 0, "reorderLevel": 5, "unitPrice": 89.9, "location": "B4" },
+        { "id": 7, "sku": "LBL-THRM-4X6", "name": "Thermal labels, 4x6 (roll)", "category": "Supplies", "quantity": 44, "reorderLevel": 20, "unitPrice": 15.4, "location": "D2" }
+    ],
+    "movements": [
+        { "id": 1, "itemId": 1, "change": 150, "reason": "initial", "note": "", "at": "2026-11-02T09:00:00.000Z" },
+        { "id": 2, "itemId": 1, "change": -10, "reason": "issued", "note": "Training room", "at": "2026-11-20T14:30:00.000Z" },
+        { "id": 3, "itemId": 4, "change": -4, "reason": "damaged", "note": "", "at": "2026-12-01T11:15:00.000Z" }
+    ]
+}

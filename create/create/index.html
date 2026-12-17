@@ -1,0 +1,2646 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>moonsault</title>
+    <meta name="description"
+        content="A super lightweight framework for building applications with native web components.">
+    <meta name="author" content="EIBON Labs">
+    <meta name="viewport" content="width=device-width">
+    <link rel="shortcut icon" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <!-- the site's theme (light and dark mode), the same as every app's -->
+    <link rel="stylesheet" href="/assets/css/framework.css">
+    <!-- the bar across moonsault's own pages: create, the apps, the wiki, the API reference and explorer -->
+    <script type="module" src="/lib/site-bar.js"></script>
+    <style>
+        html,
+        body {
+            height: 100%;
+        }
+
+        /* the theme's backdrop, like the other pages in the site's bar */
+        html {
+            background: var(--m-backdrop) fixed;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background: transparent;
+        }
+
+        h2,
+        h3 {
+            margin: 0;
+            color: var(--m-text-muted);
+            font-size: var(--m-font-size-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        ul {
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            padding: 0;
+            list-style-type: none;
+        }
+
+        li {
+            display: flex;
+            margin: 0;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--m-border);
+        }
+
+        li:last-child {
+            border-bottom: 0;
+        }
+
+        #main-container {
+            display: flex;
+            flex: 1;
+            gap: var(--m-space-5);
+            min-height: 0;
+            padding: var(--m-space-5);
+        }
+
+        #main-container #left-column {
+            display: flex;
+            flex: none;
+            flex-direction: column;
+            gap: var(--m-space-4);
+            width: 300px;
+            overflow: auto;
+        }
+
+        #main-container #right-column {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: var(--m-space-4);
+            min-width: 0;
+            overflow: auto;
+        }
+
+        /* the panels */
+        #apps-container,
+        #themes-container,
+        #right-column .container {
+            padding: var(--m-space-4);
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius-lg);
+            background: var(--m-surface);
+            box-shadow: var(--m-shadow-sm);
+        }
+
+        #apps-container {
+            display: flex;
+            flex-direction: column;
+            gap: var(--m-space-2);
+        }
+
+        /* the apps to choose from */
+        #apps {
+            gap: 2px;
+            max-height: 40vh;
+            margin: 0 calc(-1 * var(--m-space-2));
+            overflow: auto;
+        }
+
+        #apps li {
+            padding: 0;
+            border: 0;
+        }
+
+        /* a row of the list: an app, or "Install an App" below them */
+        .app-row {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: flex-start;
+            gap: var(--m-space-3);
+            min-width: 0;
+            padding: var(--m-space-2);
+            border-color: transparent;
+            background: none;
+            box-shadow: none;
+            text-align: start;
+            outline-offset: -2px;
+        }
+
+        .app-row:hover {
+            background: var(--m-surface-sunken);
+        }
+
+        .app-row[aria-current="true"] {
+            background: var(--m-accent-soft);
+            color: var(--m-accent);
+        }
+
+        .app-row .title {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .app-icon {
+            flex: none;
+            width: 24px;
+            height: 24px;
+            border-radius: var(--m-radius-sm, 4px);
+            object-fit: contain;
+        }
+
+        /* as wide as the list, right under its last app */
+        #installApp {
+            flex: none;
+            margin: calc(2px - var(--m-space-2)) calc(-1 * var(--m-space-2)) 0;
+        }
+
+        #installApp .app-icon {
+            box-sizing: border-box;
+            padding: 3px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+
+        span.app-icon {
+            background: var(--m-surface-sunken);
+        }
+
+        /* the chosen app: its name, its backend service, and what can be done with it */
+        #app-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--m-space-3);
+        }
+
+        #app-header .app-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        #app-header .name {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        #app-header h2 {
+            display: flex;
+            align-items: center;
+            gap: var(--m-space-2);
+            color: var(--m-text);
+            font-size: var(--m-font-size-lg);
+            letter-spacing: normal;
+            text-transform: none;
+        }
+
+        #app-header .folder {
+            margin: 0;
+            color: var(--m-text-muted);
+            font-family: var(--m-font-mono);
+            font-size: var(--m-font-size-sm);
+        }
+
+        /* what's rarely needed: a menu */
+        #app-menu {
+            position: relative;
+            border: 0;
+        }
+
+        #app-menu summary {
+            display: flex;
+            padding: 8px;
+            border: 1px solid var(--m-border-strong);
+            border-radius: var(--m-radius);
+            list-style: none;
+        }
+
+        #app-menu summary::-webkit-details-marker {
+            display: none;
+        }
+
+        #app-menu summary:hover {
+            border-color: var(--m-accent);
+        }
+
+        #app-menu summary svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        #app-menu .items {
+            position: absolute;
+            z-index: 1;
+            inset-inline-end: 0;
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+            margin: var(--m-space-1, 4px) 0 0;
+            padding: var(--m-space-2);
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius);
+            background: var(--m-surface-raised);
+            box-shadow: var(--m-shadow-lg);
+        }
+
+        #app-menu .items button {
+            justify-content: flex-start;
+            border-color: transparent;
+            background: none;
+            box-shadow: none;
+        }
+
+        #app-menu .items button:hover {
+            background: var(--m-surface-sunken);
+        }
+
+        #app {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: var(--m-space-4);
+            min-height: 420px;
+        }
+
+        #app-tabs {
+            display: flex;
+            flex: none;
+            gap: var(--m-space-1, 4px);
+            border-bottom: 1px solid var(--m-border);
+            overflow-x: auto;
+        }
+
+        #app-tabs button {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--m-space-2);
+            padding: var(--m-space-2) var(--m-space-3);
+            border: 0;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            background: none;
+            box-shadow: none;
+            color: var(--m-text-muted);
+            white-space: nowrap;
+            outline-offset: -2px;
+        }
+
+        #app-tabs button:hover {
+            color: var(--m-text);
+        }
+
+        #app-tabs button[aria-selected="true"] {
+            border-bottom-color: var(--m-accent);
+            color: var(--m-accent);
+        }
+
+        #app-tabs .badge:empty {
+            display: none;
+        }
+
+        #app [role="tabpanel"] {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--m-space-3);
+            min-height: 0;
+            overflow: auto;
+        }
+
+        /* a long list scrolls, so the button under it stays in view */
+        #components,
+        #pages {
+            min-height: 0;
+            overflow: auto;
+        }
+
+        #components li,
+        #pages li,
+        #components + .buttons,
+        #pages + .buttons {
+            flex: none;
+        }
+
+        /* a component or page: its preview (previews.js), and its name */
+        #components li,
+        #pages li {
+            position: relative;
+            align-items: center;
+            gap: var(--m-space-4);
+            padding: var(--m-space-3) 0;
+        }
+
+        .thumbnail {
+            position: relative;
+            flex: none;
+            box-sizing: content-box;
+            width: 240px;
+            height: 150px;
+            overflow: hidden;
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius);
+            background: var(--m-surface-sunken);
+        }
+
+        .thumbnail span {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: var(--m-space-3);
+            color: var(--m-text-muted);
+            font-size: var(--m-font-size-sm);
+            text-align: center;
+        }
+
+        /* the app, scaled down from the corner; shown once it's ready */
+        .thumbnail iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transform-origin: 0 0;
+        }
+
+        .thumbnail[data-state="shown"] iframe {
+            opacity: 1;
+        }
+
+        .thumbnail[data-state="shown"] span {
+            display: none;
+        }
+
+        .about {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--m-space-1);
+            min-width: 0;
+        }
+
+        .about .name,
+        .about .open-page {
+            color: var(--m-text);
+            font-weight: var(--m-font-weight-strong);
+        }
+
+        .about .where {
+            color: var(--m-text-muted);
+            font-family: var(--m-font-mono);
+            font-size: var(--m-font-size-sm);
+            overflow-wrap: anywhere;
+        }
+
+        .about .open-page {
+            height: auto;
+            min-height: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+            box-shadow: none;
+            outline: none;
+        }
+
+        /* the whole row opens the page */
+        .about .open-page::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: var(--m-radius);
+        }
+
+        .about .open-page:focus-visible::after {
+            outline: 2px solid var(--m-focus);
+            outline-offset: -2px;
+        }
+
+        #pages li:hover .open-page {
+            color: var(--m-accent);
+        }
+
+        #pages li:hover .thumbnail {
+            border-color: var(--m-accent);
+        }
+
+        /* a theme: a sample in light and one in dark mode, above its name */
+        #themes li {
+            flex-direction: column;
+            gap: var(--m-space-2);
+            padding: var(--m-space-3) 0;
+        }
+
+        .theme-samples {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--m-space-2);
+        }
+
+        .theme-sample {
+            padding: 8px;
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius);
+            background: var(--m-backdrop);
+            font-family: var(--m-font);
+        }
+
+        .theme-sample .panel {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: baseline;
+            gap: 6px;
+            padding: 8px;
+            color: var(--m-text);
+        }
+
+        .theme-sample .secondary {
+            color: var(--m-text-muted);
+            font-size: 11px;
+        }
+
+        .theme-sample button,
+        .theme-sample .colors {
+            grid-column: 1 / -1;
+        }
+
+        .theme-sample button {
+            min-height: 0;
+            height: 22px;
+            padding: 0 8px;
+            font-size: 11px;
+        }
+
+        .theme-sample .colors {
+            display: flex;
+            gap: 4px;
+        }
+
+        .theme-sample i {
+            flex: 1;
+            height: 8px;
+            border-radius: var(--m-radius-sm);
+        }
+
+        #themes li .theme-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--m-space-2);
+            width: 100%;
+        }
+
+        #themes li .theme-row button {
+            min-height: 0;
+            padding: 3px 10px;
+            font-size: var(--m-font-size-sm);
+        }
+
+        /* Theme editor panel */
+        #theme-editor-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--m-space-3);
+            padding-bottom: var(--m-space-3);
+            border-bottom: 1px solid var(--m-border);
+        }
+
+        #theme-editor-header .title-wrap {
+            display: flex;
+            align-items: center;
+            gap: var(--m-space-2);
+        }
+
+        #theme-editor-header .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--m-space-2);
+        }
+
+        .te-mode-toggle {
+            display: inline-flex;
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius);
+            overflow: hidden;
+        }
+
+        .te-mode-toggle button {
+            border: 0;
+            border-radius: 0;
+            min-height: 0;
+            padding: 5px 12px;
+        }
+
+        .te-mode-toggle button[aria-pressed="true"] {
+            background: var(--m-accent-soft);
+            color: var(--m-accent);
+            font-weight: var(--m-font-weight-strong);
+        }
+
+        .te-contrast {
+            margin: var(--m-space-3) 0;
+            padding: var(--m-space-2) var(--m-space-3);
+            border-radius: var(--m-radius);
+            font-size: var(--m-font-size-sm);
+            background: var(--m-surface-sunken);
+            border: 1px solid var(--m-border);
+        }
+
+        .te-contrast.ok {
+            background: var(--m-success-soft);
+            color: var(--m-success);
+            border-color: transparent;
+        }
+
+        .te-contrast.warning {
+            background: var(--m-warning-soft);
+            color: var(--m-warning);
+            border-color: transparent;
+        }
+
+        .te-layout {
+            display: grid;
+            grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr);
+            gap: var(--m-space-4);
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .te-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .te-preview-canvas {
+            font-family: var(--m-font);
+            font-size: var(--m-font-size);
+            line-height: var(--m-line-height);
+            color: var(--m-text);
+        }
+
+        .te-preview-backdrop {
+            background: var(--m-backdrop);
+            padding: var(--m-space-4);
+            border-radius: var(--m-radius-lg);
+            border: 1px solid var(--m-border);
+        }
+
+        .te-preview-kicker {
+            display: block;
+            font-size: var(--m-font-size-sm);
+            color: var(--m-text-muted);
+            margin-bottom: var(--m-space-2);
+        }
+
+        .te-preview-surface {
+            background: var(--m-surface);
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius-lg);
+            box-shadow: var(--m-shadow);
+            padding: var(--m-space-4);
+            display: flex;
+            flex-direction: column;
+            gap: var(--m-space-3);
+        }
+
+        .te-preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--m-space-2);
+        }
+
+        .te-preview-header h4 {
+            margin: 0;
+            font-size: var(--m-font-size-lg);
+        }
+
+        .te-preview-surface p {
+            margin: 0;
+        }
+
+        .te-muted {
+            color: var(--m-text-muted);
+            font-size: var(--m-font-size-sm);
+        }
+
+        .te-faint {
+            color: var(--m-text-faint);
+            font-size: var(--m-font-size-sm);
+        }
+
+        .te-preview-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--m-space-2);
+            align-items: center;
+        }
+
+        .te-preview-form input,
+        .te-preview-form select {
+            flex: 1;
+            min-width: 110px;
+        }
+
+        .te-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: var(--m-radius-sm);
+            font-size: var(--m-font-size-sm);
+            font-weight: var(--m-font-weight-strong);
+        }
+
+        .te-badge-accent { background: var(--m-accent-soft); color: var(--m-accent); }
+        .te-badge-teal { background: var(--m-teal-soft); color: var(--m-teal); }
+        .te-badge-violet { background: var(--m-violet-soft); color: var(--m-violet); }
+        .te-badge-success { background: var(--m-success-soft); color: var(--m-success); }
+        .te-badge-warning { background: var(--m-warning-soft); color: var(--m-warning); }
+        .te-badge-danger { background: var(--m-danger-soft); color: var(--m-danger); }
+
+        .te-preview-raised {
+            background: var(--m-gradient-raised);
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius);
+            box-shadow: var(--m-shadow-sm);
+            padding: var(--m-space-3);
+            display: flex;
+            justify-content: space-between;
+            gap: var(--m-space-2);
+        }
+
+        .te-preview-sunken {
+            background: var(--m-surface-sunken);
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius);
+            padding: var(--m-space-2) var(--m-space-3);
+            font-size: var(--m-font-size-sm);
+            color: var(--m-text-muted);
+        }
+
+        .te-controls {
+            display: flex;
+            flex-direction: column;
+            gap: var(--m-space-2);
+            max-height: 70vh;
+            overflow-y: auto;
+            padding-right: var(--m-space-1);
+        }
+
+        .te-group {
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius);
+            padding: var(--m-space-2) var(--m-space-3);
+            background: var(--m-surface);
+        }
+
+        .te-group summary {
+            cursor: pointer;
+            font-weight: var(--m-font-weight-strong);
+            font-size: var(--m-font-size-sm);
+        }
+
+        .te-token-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--m-space-2);
+            margin-top: var(--m-space-2);
+        }
+
+        .te-token-row {
+            display: grid;
+            grid-template-columns: minmax(110px, 140px) 1fr;
+            gap: var(--m-space-2);
+            align-items: center;
+        }
+
+        .te-token-name {
+            font-family: var(--m-font-mono);
+            font-size: 12px;
+            color: var(--m-text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .te-token-inputs {
+            display: flex;
+            align-items: center;
+            gap: var(--m-space-1);
+        }
+
+        .te-token-inputs input[type="color"] {
+            width: 30px;
+            height: 28px;
+            min-height: 0;
+            padding: 2px;
+            flex: 0 0 auto;
+        }
+
+        .te-token-inputs input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            height: 28px;
+            font-family: var(--m-font-mono);
+            font-size: 12px;
+        }
+
+        #app [role="tabpanel"] > ul,
+        #app [role="tabpanel"] > [aria-live] {
+            width: 100%;
+        }
+
+        #app [role="tabpanel"] > .buttons {
+            display: flex;
+            gap: var(--m-space-2);
+        }
+
+        #service .hint {
+            margin: 0;
+            color: var(--m-text-muted);
+        }
+
+        #service .state {
+            margin: 0;
+            color: var(--m-text-muted);
+            overflow-wrap: anywhere;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        #service .state.running {
+            color: var(--m-success);
+        }
+
+        #service .state.changed {
+            color: var(--m-warning);
+        }
+
+        #service .state.failed {
+            color: var(--m-danger);
+        }
+
+        #check-results section {
+            width: 100%;
+        }
+
+        #check-results section + section {
+            padding-top: var(--m-space-4);
+            border-top: 1px solid var(--m-border);
+        }
+
+        #check-results h3 {
+            margin: 0;
+        }
+
+        #check-results .hint {
+            margin: var(--m-space-2) 0 0;
+            color: var(--m-text-muted);
+        }
+
+        #check-results section > button {
+            margin-top: var(--m-space-3);
+        }
+
+        #check-results li code {
+            overflow-wrap: anywhere;
+        }
+
+        #check-results ul {
+            gap: 2px;
+            margin-top: var(--m-space-2);
+        }
+
+        #check-results li {
+            flex-direction: column;
+        }
+
+        #check-results .summary {
+            margin: var(--m-space-2) 0 0;
+            color: var(--m-text-muted);
+        }
+
+        #check-results .error,
+        #themes-container .where.error {
+            color: var(--m-danger);
+        }
+
+        #check-results .warning,
+        #themes-container .where.warning {
+            color: var(--m-warning);
+        }
+
+        #check-results .ok {
+            color: var(--m-success);
+        }
+
+        #check-results .where,
+        #themes-container .where {
+            color: var(--m-text-muted);
+            font-family: var(--m-font-mono);
+            font-size: var(--m-font-size-sm);
+        }
+
+        /* the panel that opens and closes: themes */
+        #left-column summary {
+            margin: calc(-1 * var(--m-space-4));
+            padding: var(--m-space-4);
+            border: 0;
+            border-radius: var(--m-radius-lg);
+            outline-offset: -2px;
+        }
+
+        #left-column summary h3 {
+            display: inline;
+        }
+
+        #left-column summary .count {
+            float: right;
+            margin-top: 2px;
+            color: var(--m-text-muted);
+            font-size: var(--m-font-size-sm);
+            font-weight: normal;
+        }
+
+        #left-column summary .count.error {
+            color: var(--m-danger);
+        }
+
+        #left-column summary .count.warning {
+            color: var(--m-warning);
+        }
+
+        #left-column details .content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--m-space-3);
+            margin: var(--m-space-4) 0 0;
+        }
+
+        #themes-container .default {
+            color: var(--m-text-muted);
+            font-size: var(--m-font-size-sm);
+        }
+
+        #themes-container .summary {
+            margin: 0;
+            color: var(--m-text-muted);
+            font-size: var(--m-font-size-sm);
+        }
+
+        #themes-container .summary.error {
+            color: var(--m-danger);
+        }
+
+        #themes-container .summary.warning {
+            color: var(--m-warning);
+        }
+
+        #themes-container .problems li {
+            flex-direction: column;
+            font-size: var(--m-font-size-sm);
+        }
+
+        /* the page's dialogs (in place of the browser's alert, confirm, and prompt) */
+        .create-dialog {
+            width: min(440px, calc(100vw - 32px));
+        }
+
+        .create-dialog form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--m-space-4);
+        }
+
+        .create-dialog h2 {
+            margin: 0;
+            color: var(--m-text);
+            font-size: var(--m-font-size-lg);
+            letter-spacing: normal;
+            text-transform: none;
+        }
+
+        .create-dialog .text {
+            margin: 0;
+            color: var(--m-text-muted);
+            white-space: pre-line;
+        }
+
+        .create-dialog .text.success {
+            color: var(--m-success);
+        }
+
+        .create-dialog .text.danger {
+            color: var(--m-danger);
+        }
+
+        .create-dialog label.field {
+            display: flex;
+            flex-direction: column;
+            gap: var(--m-space-2);
+            font-weight: var(--m-font-weight-strong);
+        }
+
+        .create-dialog .hint {
+            color: var(--m-text-muted);
+            font-size: var(--m-font-size-sm);
+            font-weight: normal;
+        }
+
+        .create-dialog fieldset {
+            display: flex;
+            flex-direction: column;
+            gap: var(--m-space-2);
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        .create-dialog legend {
+            margin-bottom: var(--m-space-2);
+            padding: 0;
+            font-weight: var(--m-font-weight-strong);
+        }
+
+        .create-dialog fieldset label {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--m-space-2);
+        }
+
+        .create-dialog fieldset label input {
+            margin-top: 3px;
+        }
+
+        /* the apps to install */
+        .create-dialog:has(.install-list) {
+            width: min(640px, calc(100vw - 32px));
+            max-width: none;
+        }
+
+        .create-dialog .install-list {
+            max-height: 32vh;
+            overflow: auto;
+        }
+
+        .create-dialog .install-list label {
+            align-items: center;
+            padding: var(--m-space-2);
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius);
+        }
+
+        .create-dialog .install-list label:has(:checked) {
+            border-color: var(--m-accent);
+        }
+
+        .create-dialog .install-list label:has(:disabled) {
+            opacity: 0.6;
+        }
+
+        .create-dialog .install-list input {
+            flex: none;
+            margin: 0;
+        }
+
+        .create-dialog .install-list img,
+        .create-dialog .install-list .no-icon {
+            flex: none;
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .create-dialog .install-details {
+            display: flex;
+            flex-direction: column;
+            gap: var(--m-space-2);
+        }
+
+        .create-dialog .install-details p {
+            margin: 0;
+        }
+
+        .create-dialog .install-details .trust {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--m-space-2);
+        }
+
+        .create-dialog .install-details .problems {
+            max-height: 20vh;
+            overflow: auto;
+            font-size: var(--m-font-size-sm);
+        }
+
+        .create-dialog .buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--m-space-2);
+        }
+
+        /* a link that looks like a button: it goes to another page */
+        #viewApp {
+            padding: 6px 14px;
+            border: 1px solid var(--m-border-strong);
+            border-radius: var(--m-radius);
+            background: var(--m-surface);
+            color: var(--m-text);
+            text-decoration: none;
+        }
+
+        #preview-tools {
+            display: none;
+            align-items: center;
+            gap: var(--m-space-2);
+        }
+
+        #preview-tools.show {
+            display: flex;
+            align-self: flex-end;
+        }
+
+        #preview-tools button {
+            padding: 8px;
+        }
+
+        #preview-tools svg {
+            display: block;
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        #viewApp:hover {
+            border-color: var(--m-accent);
+        }
+
+        #preview {
+            flex: 1;
+            width: 100%;
+            border: 1px solid var(--m-border);
+            border-radius: var(--m-radius);
+            background: var(--m-bg);
+        }
+    </style>
+
+</head>
+
+<body>
+    <m-site-bar></m-site-bar>
+    <div id="main-container">
+        <div id="left-column">
+            <nav id="apps-container" aria-labelledby="apps-heading">
+                <h2 id="apps-heading">Apps</h2>
+                <ul id="apps"></ul>
+                <button id="installApp" class="app-row" title="Copies a finished app into src/apps: one of moonsault's examples, or one from a folder listed in APP_SOURCES.">
+                    <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    <span class="title">Install an App</span>
+                </button>
+                <button id="createApp">Create a New App</button>
+            </nav>
+            <details id="themes-container" aria-live="polite">
+                <summary><h3>Themes</h3> <span class="count" id="themes-count"></span></summary>
+                <div class="content">
+                    <p class="default">For the whole site: people choose one in the theme switch.</p>
+                    <ul id="themes"></ul>
+                    <p class="summary"></p>
+                    <ul class="problems"></ul>
+                    <button id="createTheme" title="Makes src/assets/themes/NAME.css, starting from the Default theme's colours, and adds it to the theme switch.">Create a New Theme</button>
+                </div>
+            </details>
+        </div>
+        <div id="right-column">
+            <div id="no-apps" class="container" hidden>
+                <h3>No apps yet</h3>
+                <p>Create an app to start your own, or install a finished one to try it.</p>
+            </div>
+            <section id="app" class="container" aria-labelledby="app-title" hidden>
+                <div id="app-header">
+                    <span class="app-icon"></span>
+                    <div class="name">
+                        <h2><span id="app-title"></span> <span class="badge accent" id="app-default">Default</span></h2>
+                        <p class="folder"></p>
+                    </div>
+                    <details id="app-menu">
+                        <summary aria-label="More actions" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary>
+                        <div class="items">
+                            <button id="setDefaultApp" title="Shows this app at the site's main address.">Set as Default</button>
+                            <button id="updateDesktop" title="Replaces the desktop's code with the current version, keeping its config.js, localization.js, index.html, and app.css. A copy goes to backups/ first.">Update Desktop</button>
+                            <button id="deleteApp" class="danger" title="Takes the app out of src/apps, with the data it saved. A copy goes to backups/.">Delete App</button>
+                        </div>
+                    </details>
+                </div>
+                <!-- each tab shows the panel in its aria-controls, and how that part is doing -->
+                <div id="app-tabs" role="tablist" aria-label="Parts of the app">
+                    <button role="tab" id="tab-preview" aria-controls="preview-panel" aria-selected="true">Preview</button>
+                    <button role="tab" id="tab-components" aria-controls="components-panel" aria-selected="false" tabindex="-1">Components <span class="badge" id="components-count"></span></button>
+                    <button role="tab" id="tab-pages" aria-controls="pages-panel" aria-selected="false" tabindex="-1">Pages <span class="badge" id="pages-count"></span></button>
+                    <button role="tab" id="tab-service" aria-controls="service" aria-selected="false" tabindex="-1">Services <span class="badge" id="service-badge"></span></button>
+                    <button role="tab" id="tab-check" aria-controls="check-results" aria-selected="false" tabindex="-1">Validation <span class="badge" id="check-badge"></span></button>
+                </div>
+                <div role="tabpanel" id="preview-panel" aria-labelledby="tab-preview">
+                    <div id="preview-tools" role="group" aria-label="Preview">
+                        <button id="previewBack" aria-label="Back" title="Back" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                        <button id="previewForward" aria-label="Forward" title="Forward" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+                        <button id="previewReload" aria-label="Reload" title="Reload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6M20.5 15a9 9 0 1 1-2-9.5L21 10"/></svg></button>
+                        <a id="viewApp" target="_blank" rel="noopener" title="Open the app at its own address, in a new window">View App</a>
+                    </div>
+                    <iframe id="preview" src="" title="preview"></iframe>
+                </div>
+                <div role="tabpanel" id="components-panel" aria-labelledby="tab-components" hidden>
+                    <ul id="components"></ul>
+                    <div class="buttons">
+                        <button id="createComponent">Create a New Component</button>
+                        <button class="refresh-previews quiet" title="Makes the previews again, after the app's code has changed.">Refresh Previews</button>
+                    </div>
+                </div>
+                <div role="tabpanel" id="pages-panel" aria-labelledby="tab-pages" hidden>
+                    <ul id="pages"></ul>
+                    <div class="buttons">
+                        <button id="createPage">Create a New Page</button>
+                        <button class="refresh-previews quiet" title="Makes the previews again, after the app's code has changed.">Refresh Previews</button>
+                    </div>
+                </div>
+                <div role="tabpanel" id="service" aria-labelledby="tab-service" hidden>
+                    <p class="state" aria-live="polite"></p>
+                    <div class="buttons">
+                        <button id="startService" title="Starts the app's backend service (api/services.js) with its current code.">Start Service</button>
+                        <button id="stopService" title="Stops the app's backend service until it's started again, or the server restarts.">Stop Service</button>
+                    </div>
+                    <p class="hint">Its code is in <code>api/services.js</code>. The <a href="/api/docs/">API explorer</a> lists its endpoints and lets you try them.</p>
+                </div>
+                <div role="tabpanel" id="check-results" aria-labelledby="tab-check" hidden>
+                    <section id="rules-check" aria-labelledby="rules-heading">
+                        <h3 id="rules-heading">Moonsault Rules</h3>
+                        <div aria-live="polite">
+                            <p class="summary"></p>
+                            <ul></ul>
+                        </div>
+                        <button id="checkApp" title="Checks that the app follows the moonsault rules, like node create check.">Validate Again</button>
+                    </section>
+                    <section id="accessibility-check" aria-labelledby="accessibility-heading">
+                        <h3 id="accessibility-heading">Accessibility</h3>
+                        <p class="hint">Opens each of the app's pages in the background and tests it in light and dark mode: names and labels, the keyboard, and how easy text is to read (WCAG 2.2, A and AA).</p>
+                        <p class="summary" aria-live="polite"></p>
+                        <ul></ul>
+                        <p class="hint by-hand" hidden>A test like this can't find everything. Also use the app with only the keyboard, open its dialogs and menus, and try it with a screen reader.</p>
+                        <button id="testAccessibility">Test Accessibility</button>
+                    </section>
+                </div>
+            </section>
+            <section id="theme-editor" class="container" aria-labelledby="theme-editor-title" hidden>
+                <div id="theme-editor-header">
+                    <div class="title-wrap">
+                        <h2 id="theme-editor-title">Theme Editor</h2>
+                        <span class="badge" id="theme-editor-badge"></span>
+                    </div>
+                    <div class="actions">
+                        <div class="te-mode-toggle" role="group" aria-label="Preview mode">
+                            <button type="button" id="te-mode-light" aria-pressed="true">Light</button>
+                            <button type="button" id="te-mode-dark" aria-pressed="false">Dark</button>
+                        </div>
+                        <button type="button" id="te-save" class="primary" title="Writes changes to this custom theme's CSS file.">Save</button>
+                        <button type="button" id="te-save-as" title="Saves the current palette as a new theme without overwriting built-in themes.">Save as New Theme</button>
+                        <button type="button" id="te-reset" class="quiet" title="Reverts unsaved edits.">Reset</button>
+                        <button type="button" id="te-close" class="quiet">Close</button>
+                    </div>
+                </div>
+                <div id="te-contrast" class="te-contrast" aria-live="polite"></div>
+                <div class="te-layout">
+                    <div id="te-preview-mount"></div>
+                    <div id="te-controls-mount" class="te-controls"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        /** The naming rule for apps, components, pages, and themes (as in helpers.js). */
+        const NAME_PATTERN = '[A-Za-z][A-Za-z0-9]*';
+
+        /**
+         * Shows a dialog in the site's theme, in place of the browser's
+         * alert, confirm, and prompt, and waits until it's closed.
+         *
+         * @param {object} options
+         * @param {string} options.title - The question, or what happened.
+         * @param {string} [options.text] - More about it (line breaks are kept).
+         * @param {string} [options.tone] - `success` or `danger`, to colour the text of a result.
+         * @param {Function} [options.fill] - Adds fields to the dialog's form: `fill(form)`.
+         * @param {Array<{label: string, value: string, primary: (boolean|undefined), danger: (boolean|undefined)}>} options.buttons -
+         *        The buttons, left to right. The primary one submits the form (after the browser
+         *        checks its fields); the others close the dialog with their value. With a danger
+         *        button, the first one (Cancel) has the focus, so Enter doesn't do what can't be undone.
+         * @returns {Promise<{value: string, form: HTMLFormElement}>} The chosen button's value
+         *          (`''` when closed with Escape), and the form, to read its fields.
+         */
+        const openDialog = ({ title, text, tone, fill, buttons }) => new Promise((resolve) => {
+            const dialog = document.createElement('dialog');
+            dialog.className = 'create-dialog';
+            dialog.setAttribute('aria-labelledby', 'create-dialog-title');
+            const form = document.createElement('form');
+            form.method = 'dialog';
+            const heading = document.createElement('h2');
+            heading.id = 'create-dialog-title';
+            heading.textContent = title;
+            form.append(heading);
+            if (text) {
+                const paragraph = document.createElement('p');
+                paragraph.className = `text ${tone || ''}`;
+                paragraph.textContent = text;
+                form.append(paragraph);
+            }
+            fill?.(form);
+            const row = document.createElement('div');
+            row.className = 'buttons';
+            for (const { label, value, primary, danger, disabled } of buttons) {
+                const button = document.createElement('button');
+                button.textContent = label;
+                button.value = value;
+                if (disabled) {
+                    button.disabled = true;
+                }
+                if (primary) {
+                    button.type = 'submit';
+                    button.className = 'primary';
+                } else {
+                    button.type = 'button';
+                    button.className = danger ? 'danger' : '';
+                    button.addEventListener('click', () => dialog.close(value));
+                }
+                row.append(button);
+            }
+            form.append(row);
+            dialog.append(form);
+            document.body.append(dialog);
+            dialog.addEventListener('close', () => {
+                resolve({ value: dialog.returnValue, form });
+                dialog.remove();
+            });
+            dialog.showModal();
+            if (!form.querySelector('[autofocus]')) {
+                (row.querySelector('.danger') ? row.firstElementChild : row.querySelector('.primary'))?.focus();
+            }
+        });
+
+        /**
+         * Fetches JSON from the create API, turning network or non-JSON
+         * failures into `{ status, message }` so dialogs always explain what happened.
+         *
+         * @param {string} url
+         * @param {RequestInit} [options]
+         * @returns {Promise<object>}
+         */
+        const fetchJson = async (url, options) => {
+            try {
+                const answer = await fetch(url, options);
+                try {
+                    return await answer.json();
+                } catch {
+                    return { status: answer.status || 0, message: `The server returned an unexpected response (${answer.status} ${answer.statusText}).` };
+                }
+            } catch {
+                return { status: 0, message: 'The server didn\'t answer.' };
+            }
+        };
+
+        /**
+         * Shows what the server said about a change: its message, in the
+         * success or danger colour, with an OK button.
+         *
+         * @param {object} response - `{ message, status }` from the create API.
+         * @param {string} done - The title when it worked, e.g. `Component created`.
+         * @param {string} failed - The title when it didn't, e.g. `The component wasn't created`.
+         * @returns {Promise<void>}
+         */
+        const showResult = async (response, done, failed) => {
+            const ok = response.status === 200;
+            await openDialog({ title: ok ? done : failed, text: response.message, tone: ok ? 'success' : 'danger', buttons: [{ label: 'OK', value: 'ok', primary: true }] });
+        };
+
+        /**
+         * Adds a name field to a dialog's form, checked by the browser
+         * against the naming rule before the form is sent.
+         *
+         * @param {HTMLFormElement} form - The dialog's form.
+         * @param {string} label - The field's label, e.g. `Component name`.
+         * @param {string} example - A name to show as an example, e.g. `TodoList`.
+         * @returns {HTMLInputElement} The name input element.
+         */
+        const addNameField = (form, label, example) => {
+            const field = document.createElement('label');
+            field.className = 'field';
+            field.append(label);
+            const input = document.createElement('input');
+            input.name = 'name';
+            input.required = true;
+            input.pattern = NAME_PATTERN;
+            input.autocomplete = 'off';
+            input.spellcheck = false;
+            input.placeholder = example;
+            input.autofocus = true;
+            input.title = 'A letter, then letters and numbers only';
+            const hint = document.createElement('span');
+            hint.className = 'hint';
+            hint.textContent = `Start with a letter, then use only letters and numbers, e.g. ${example}.`;
+            field.append(input, hint);
+            form.append(field);
+            return input;
+        };
+
+        /**
+         * Asks for the name of something to create.
+         *
+         * @param {string} title - The dialog's title, e.g. `Create a component`.
+         * @param {string} label - The field's label.
+         * @param {string} example - An example name.
+         * @param {string} [text] - More about what will be created.
+         * @returns {Promise<string|null>} The name, or null if the dialog was cancelled.
+         */
+        const askName = async (title, label, example, text) => {
+            const { value, form } = await openDialog({
+                title,
+                text,
+                fill: (dialogForm) => addNameField(dialogForm, label, example),
+                buttons: [{ label: 'Cancel', value: 'cancel' }, { label: 'Create', value: 'create', primary: true }],
+            });
+            return value === 'create' ? form.elements.name.value.trim() : null;
+        };
+
+        /**
+         * Holds the current state of the UI.
+         * @type {{selectedApp: string|null, apps: object[], ruleCheck: object|null, accessibility: object|null, accessibilityTest: AbortController|null, previews: object|null}}
+         */
+        let model = {
+            selectedApp: null,
+            apps: [],
+            // the Validation tab's results, and the accessibility test that's running
+            ruleCheck: null,
+            accessibility: null,
+            accessibilityTest: null,
+            // the previews of the app's components and pages (previews.js)
+            previews: null
+        };
+
+        /**
+         * Shows the chosen app's parts: its preview, components, pages,
+         * backend service, and check, and whether it's a desktop to update.
+         */
+        const updateAppAssets = () => {
+            resetAccessibility();
+            if (model.selectedApp !== null) {
+                setPreview();
+                showParts();
+                checkApp();
+                showDesktopUpdate();
+                showService();
+            }
+        };
+
+        /**
+         * Gives the preview's own history (the browser's Navigation API). The
+         * older `history` won't do: a frame shares it with the page, so going
+         * back from an app's first page would leave moonsault create.
+         *
+         * @returns {Navigation|null} null when the browser doesn't have it, or
+         *          the preview went to another site, which a page can't look into.
+         */
+        const previewNavigation = () => {
+            try {
+                return document.querySelector('#preview').contentWindow.navigation ?? null;
+            } catch {
+                return null;
+            }
+        };
+
+        /** Turns the preview's Back and Forward buttons on or off, for where it is in its history. */
+        const updatePreviewTools = () => {
+            const navigation = previewNavigation();
+            document.querySelector('#previewBack').disabled = !navigation?.canGoBack;
+            document.querySelector('#previewForward').disabled = !navigation?.canGoForward;
+        };
+
+        /**
+         * Shows an address in the preview, in a new frame: the history of the
+         * app that was there before goes with the old one.
+         *
+         * @param {string} address - The app's address, or '' for nothing.
+         */
+        let siteOrigin = '';
+        fetchJson('/create/api/site', { cache: 'no-store' }).then((info) => {
+            if (info?.origin) {
+                siteOrigin = info.origin;
+                const viewApp = document.querySelector('#viewApp');
+                if (model.previewAddress) {
+                    viewApp.href = `${siteOrigin}${model.previewAddress}`;
+                }
+            }
+        });
+
+        const showInPreview = (address) => {
+            const old = document.querySelector('#preview');
+            const frame = old.cloneNode();
+            frame.setAttribute('src', address);
+            frame.addEventListener('load', () => {
+                updatePreviewTools();
+                // an app's pages change without loading anything
+                previewNavigation()?.addEventListener('currententrychange', updatePreviewTools);
+            });
+            old.replaceWith(frame);
+            model.previewAddress = address;
+            document.querySelector('#viewApp').href = address && siteOrigin ? `${siteOrigin}${address}` : address;
+            document.querySelector('#preview-tools').classList.toggle('show', address !== '');
+            updatePreviewTools();
+        };
+
+        /**
+         * Registers the click listeners on the preview's Back, Forward, and
+         * Reload buttons. Back and Forward are left out in browsers without
+         * the Navigation API.
+         */
+        const previewToolsHandler = () => {
+            for (const [id, direction] of [['previewBack', 'back'], ['previewForward', 'forward']]) {
+                const button = document.querySelector(`#${id}`);
+                button.hidden = !('navigation' in window);
+                button.addEventListener('click', () => {
+                    const going = previewNavigation()?.[direction]();
+                    // they reject when the app goes somewhere else meanwhile
+                    going?.committed.catch(() => {});
+                    going?.finished.catch(() => {});
+                });
+            }
+            document.querySelector('#previewReload').addEventListener('click', () => {
+                try {
+                    document.querySelector('#preview').contentWindow.location.reload();
+                } catch {
+                    // it went to another site: back to the app
+                    showInPreview(model.previewAddress || '');
+                }
+            });
+        };
+
+        /**
+         * Shows the selected app in the preview iframe, and the buttons
+         * above it. A new app is built in
+         * the background, so it first waits (up to 15 seconds) until the app's
+         * app.js can be loaded, and only shows the app if it's still selected.
+         *
+         * @returns {Promise<void>}
+         */
+        const setPreview = async () => {
+            const app = model.selectedApp;
+            const appPath = `/apps/${encodeURIComponent(app)}/`;
+            document.querySelector('#preview-tools').classList.remove('show');
+
+            // a new app is built in the background, so wait (up to 15s) until it exists
+            for (let attempt = 0; attempt < 30; attempt += 1) {
+                const response = await fetch(`${appPath}app.js`, { method: 'HEAD', cache: 'no-store' });
+                if (response.ok) {
+                    break;
+                }
+                await new Promise((resolve) => setTimeout(resolve, 500));
+            }
+
+            // only show it if the same app is still selected
+            if (model.selectedApp === app) {
+                showInPreview(appPath);
+            }
+        }
+
+        /** Registers the click listener on the list of apps, which chooses one. */
+        const selectAppHandler = () => {
+            document.querySelector('#apps').addEventListener('click', (e) => {
+                const button = e.target.closest('button');
+                if (button) {
+                    const editor = document.querySelector('#theme-editor');
+                    const wasEditingTheme = !editor.hidden;
+                    editor.hidden = true;
+                    if (button.value !== model.selectedApp || wasEditingTheme) {
+                        model.selectedApp = button.value;
+                        showApps();
+                        updateAppAssets();
+                    }
+                }
+            });
+        };
+
+        /**
+         * Sends a request to mark the currently selected app as default.
+         * Uses the `/create/api/{app}/setDefault` endpoint.
+         *
+         * @returns {Promise<void>}
+         */
+        const setDefaultApp = async () => {
+            const response = await fetchJson(`/create/api/${model.selectedApp}/setDefault`, {
+                method: "put",
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            });
+            await showResult(response, 'Default app set', 'The default app wasn\'t changed');
+            await loadApps();
+            showApps();
+        };
+
+        /**
+         * Checks that the selected app follows the moonsault rules (the same
+         * check as `node create check APP`) and lists any problems.
+         *
+         * @returns {Promise<void>}
+         */
+        const checkApp = async () => {
+            const app = model.selectedApp;
+            const panel = document.querySelector('#rules-check');
+            const summary = panel.querySelector('.summary');
+            const list = panel.querySelector('ul');
+            if (!app) {
+                return;
+            }
+            model.ruleCheck = null;
+            showCheckBadge();
+            summary.textContent = `Checking ${app}...`;
+            summary.className = 'summary';
+            list.replaceChildren();
+            const response = await (await fetch(`/create/api/${app}/check`, { cache: 'no-store' })).json();
+            if (model.selectedApp !== app) {
+                return;
+            }
+            const result = response.data;
+            if (!result) {
+                summary.textContent = response.message;
+                return;
+            }
+            summary.textContent = result.problems.length === 0
+                ? `${app} follows the moonsault rules.`
+                : `${app}: ${result.errors} error(s), ${result.warnings} warning(s)`;
+            summary.className = `summary ${result.errors > 0 ? 'error' : result.warnings > 0 ? 'warning' : 'ok'}`;
+            model.ruleCheck = result;
+            showCheckBadge();
+            for (const problem of result.problems) {
+                const item = document.createElement('li');
+                const where = document.createElement('span');
+                where.className = `where ${problem.severity}`;
+                where.textContent = `${problem.severity}: ${problem.file}${problem.line ? `:${problem.line}` : ''} [${problem.rule}]`;
+                const message = document.createElement('span');
+                message.textContent = problem.message;
+                item.append(where, message);
+                list.append(item);
+            }
+        };
+
+        /**
+         * Shows how the app did on its Validation tab: the rules, and
+         * accessibility once that's tested.
+         */
+        const showCheckBadge = () => {
+            const results = [model.ruleCheck, model.accessibility].filter(Boolean);
+            const total = (key) => results.reduce((sum, result) => sum + result[key], 0);
+            const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
+            if (!model.ruleCheck) {
+                setBadge('#check-badge', '', '');
+            } else if (total('errors') > 0) {
+                setBadge('#check-badge', count(total('errors'), 'error'), 'danger');
+            } else if (total('warnings') > 0) {
+                setBadge('#check-badge', count(total('warnings'), 'warning'), 'warning');
+            } else {
+                setBadge('#check-badge', 'passed', 'success');
+            }
+        };
+
+        /** Stops the accessibility test that's running, if there is one, and clears its results. */
+        const resetAccessibility = () => {
+            model.accessibilityTest?.abort();
+            model.accessibilityTest = null;
+            model.accessibility = null;
+            const panel = document.querySelector('#accessibility-check');
+            panel.querySelector('.summary').textContent = '';
+            panel.querySelector('ul').replaceChildren();
+            panel.querySelector('.by-hand').hidden = true;
+            document.querySelector('#testAccessibility').textContent = 'Test Accessibility';
+        };
+
+        /**
+         * Tests the selected app's accessibility (accessibility.js), and lists
+         * the problems. Only when asked, since it opens every page of the app.
+         *
+         * @returns {Promise<void>}
+         */
+        const testAccessibility = async () => {
+            const app = model.selectedApp;
+            const panel = document.querySelector('#accessibility-check');
+            const summary = panel.querySelector('.summary');
+            const button = document.querySelector('#testAccessibility');
+            resetAccessibility();
+            showCheckBadge();
+            const test = new AbortController();
+            model.accessibilityTest = test;
+            button.textContent = 'Stop';
+            summary.className = 'summary';
+            summary.textContent = `Opening ${app}...`;
+            let result;
+            try {
+                const { testApp } = await import('/create/accessibility.js');
+                result = await testApp(`/apps/${encodeURIComponent(app)}/`, {
+                    signal: test.signal,
+                    onPage: (route, number, total) => {
+                        summary.textContent = `Testing page ${number} of ${total}: ${route}`;
+                    },
+                });
+            } catch (err) {
+                // stopped: another app was chosen, or the button says so already
+                if (!test.signal.aborted) {
+                    resetAccessibility();
+                    summary.textContent = `${app} couldn't be tested. ${err.message}`;
+                    summary.className = 'summary error';
+                }
+                return;
+            }
+            if (test.signal.aborted) {
+                return;
+            }
+            model.accessibilityTest = null;
+            button.textContent = 'Test Again';
+            panel.querySelector('.by-hand').hidden = false;
+            if (result.pages.length > 0) {
+                model.accessibility = result;
+                showCheckBadge();
+            }
+            const tested = `${result.pages.length} page${result.pages.length === 1 ? '' : 's'} tested`;
+            summary.textContent = result.pages.length === 0
+                ? 'None of the app\'s pages could be tested.'
+                : result.problems.length === 0
+                    ? `No accessibility problems found (${tested}).`
+                    : `${result.errors} error(s), ${result.warnings} warning(s) (${tested})`;
+            summary.className = `summary ${result.errors > 0 || result.pages.length === 0 ? 'error' : result.warnings > 0 ? 'warning' : 'ok'}`;
+            const items = result.problems.map((problem) => {
+                const item = makeElement('li', '');
+                item.append(
+                    makeElement('span', `where ${problem.severity}`, `${problem.severity}: ${problem.where} [${problem.rule}]`),
+                    makeElement('span', '', problem.message),
+                );
+                if (problem.html) {
+                    item.append(makeElement('code', '', problem.html));
+                }
+                item.append(makeElement('span', 'where', `WCAG ${problem.wcag}. On ${problem.pages.length > 1 && problem.pages.length === result.pages.length ? 'every page' : problem.pages.join(', ')}.`));
+                return item;
+            });
+            const notes = [
+                ['not tested', result.untested, 'These didn\'t show their page. They may go on to another one, or need parameters.'],
+                ['look at', result.unsure, 'This text is over an image, a gradient, or other content, so its contrast can\'t be measured. Look at whether it\'s easy to read in both modes.'],
+            ];
+            for (const [label, places, message] of notes) {
+                if (places.length > 0) {
+                    const item = makeElement('li', '');
+                    item.append(makeElement('span', 'where', `${label}: ${places.join(', ')}`), makeElement('span', '', message));
+                    items.push(item);
+                }
+            }
+            panel.querySelector('ul').replaceChildren(...items);
+        };
+
+        /** Registers the click listener on "Test Accessibility", which is "Stop" during a test. */
+        const testAccessibilityHandler = () => {
+            document.querySelector('#testAccessibility').addEventListener('click', () => {
+                if (model.accessibilityTest) {
+                    resetAccessibility();
+                } else {
+                    testAccessibility();
+                }
+            });
+        };
+
+        /**
+         * Shows the "Update Desktop" button when the selected app is a desktop.
+         *
+         * @returns {Promise<void>}
+         */
+        const showDesktopUpdate = async () => {
+            const app = model.selectedApp;
+            const button = document.querySelector('#updateDesktop');
+            button.hidden = true;
+            const response = await (await fetch(`/create/api/${app}/desktop`, { cache: 'no-store' })).json();
+            if (model.selectedApp === app && response.data === true) {
+                button.hidden = false;
+            }
+        };
+
+        /**
+         * Brings the selected desktop app up to date with create/Desktop (the
+         * same as `node create app NAME --desktop --update`), then shows what changed.
+         *
+         * @returns {Promise<void>}
+         */
+        const updateDesktop = async () => {
+            const app = model.selectedApp;
+            const { value } = await openDialog({
+                title: `Update the desktop app ${app}?`,
+                text: 'Its code is replaced with the current version. Its config.js, localization.js, index.html, and app.css are kept, and a copy of the app goes to backups/ first.',
+                buttons: [{ label: 'Cancel', value: 'cancel' }, { label: 'Update Desktop', value: 'update', primary: true }],
+            });
+            if (value !== 'update') {
+                return;
+            }
+            const response = await fetchJson(`/create/api/${app}/updateDesktop`, {
+                method: 'put',
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+            });
+            await showResult(response, 'Desktop updated', 'The desktop wasn\'t updated');
+            if (model.selectedApp === app) {
+                updateAppAssets();
+            }
+        };
+
+        /**
+         * Registers click listener on the "Update Desktop" button.
+         */
+        const updateDesktopHandler = () => {
+            document.querySelector('#updateDesktop').addEventListener('click', () => {
+                updateDesktop();
+            });
+        };
+
+        /**
+         * Deletes the selected app, after asking: its backend service is
+         * stopped, and the app moves to backups/ with the data it saved.
+         *
+         * @returns {Promise<void>}
+         */
+        const deleteApp = async () => {
+            const app = model.selectedApp;
+            const { value } = await openDialog({
+                title: `Delete ${app}?`,
+                text: `${app} is taken out of src/apps, with its code and the data it saved, and its backend service is stopped. A copy goes to backups/, in case you need it again.`,
+                buttons: [{ label: 'Cancel', value: 'cancel' }, { label: `Delete ${app}`, value: 'delete', danger: true }],
+            });
+            if (value !== 'delete') {
+                return;
+            }
+            // stop previews, accessibility tests, and the preview iframe so nothing is still using the app
+            model.previews?.stop();
+            model.previews = null;
+            resetAccessibility();
+            showInPreview('');
+            const response = await fetchJson(`/create/api/${app}`, { method: 'delete' });
+            await showResult(response, 'App deleted', 'The app wasn\'t deleted');
+            getApps();
+        };
+
+        /** Registers the click listener on the "Delete App" button. */
+        const deleteAppHandler = () => {
+            document.querySelector('#deleteApp').addEventListener('click', deleteApp);
+        };
+
+        /** The label and colour of the Services tab's badge, for each state. */
+        const SERVICE_BADGES = {
+            running: ['running', 'success'],
+            changed: ['restart needed', 'warning'],
+            stopped: ['stopped', ''],
+            failed: ['failed', 'danger'],
+            waiting: ['not started', ''],
+        };
+
+        /**
+         * Sets a tab's badge: how that part of the app is doing.
+         *
+         * @param {string} selector - The badge.
+         * @param {string} text - What it says ('' for no badge).
+         * @param {string} tone - `success`, `warning`, `danger`, or ''.
+         */
+        const setBadge = (selector, text, tone) => {
+            const badge = document.querySelector(selector);
+            badge.textContent = text;
+            badge.className = `badge ${tone}`;
+        };
+
+        /**
+         * Shows one of the app's tabs, and its panel.
+         *
+         * @param {string} id - The tab's id, e.g. `tab-check`.
+         */
+        const showTab = (id) => {
+            for (const tab of document.querySelectorAll('#app-tabs [role="tab"]')) {
+                const selected = tab.id === id;
+                tab.setAttribute('aria-selected', String(selected));
+                tab.tabIndex = selected ? 0 : -1;
+                document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+            }
+            startPreviews();
+        };
+
+        /**
+         * Registers the listeners of the app's tabs (a click, or the arrow
+         * keys, Home, and End, as in every tab list) and its menu, which
+         * closes when something in it is chosen, with Escape, or with a click elsewhere.
+         */
+        const appHandler = () => {
+            const tabs = document.querySelector('#app-tabs');
+            tabs.addEventListener('click', (event) => {
+                const tab = event.target.closest('[role="tab"]');
+                if (tab) {
+                    showTab(tab.id);
+                }
+            });
+            tabs.addEventListener('keydown', (event) => {
+                const shown = [...tabs.children].filter((tab) => !tab.hidden);
+                const at = shown.indexOf(document.activeElement);
+                const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: -1 }[event.key];
+                if (to === undefined) {
+                    return;
+                }
+                event.preventDefault();
+                const tab = shown.at(to % shown.length);
+                showTab(tab.id);
+                tab.focus();
+            });
+            const menu = document.querySelector('#app-menu');
+            document.addEventListener('click', (event) => {
+                if (!event.target.closest('#app-menu summary')) {
+                    menu.open = false;
+                }
+            });
+            // a click in the preview doesn't reach this page, but takes the focus
+            window.addEventListener('blur', () => {
+                menu.open = false;
+            });
+            menu.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && menu.open) {
+                    menu.open = false;
+                    menu.querySelector('summary').focus();
+                }
+            });
+        };
+
+        /** What to say about each state of an app's backend service. */
+        const SERVICE_STATES = {
+            running: 'The backend service is running.',
+            changed: 'The backend service is running, but its code has changed since it started. Restart it to use the new code.',
+            stopped: 'The backend service is stopped. It stays stopped until you start it, or the server restarts.',
+            failed: 'The backend service couldn\'t start.',
+            waiting: 'The backend service starts when the app first uses it.',
+        };
+
+        /**
+         * Shows what the selected app's backend service is doing, and the
+         * buttons to start (or restart) and stop it. Hidden for an app without one.
+         *
+         * @returns {Promise<void>}
+         */
+        const showService = async () => {
+            const app = model.selectedApp;
+            const panel = document.querySelector('#service');
+            const response = await (await fetch(`/create/api/${app}/service`, { cache: 'no-store' })).json();
+            if (model.selectedApp !== app) {
+                return;
+            }
+            const { state, error } = response.data ?? { state: 'none' };
+            document.querySelector('#tab-service').hidden = state === 'none';
+            if (state === 'none' && !panel.hidden) {
+                showTab('tab-preview'); // the app chosen before had a service
+            }
+            setBadge('#service-badge', ...SERVICE_BADGES[state] ?? ['', '']);
+            const text = panel.querySelector('.state');
+            text.className = `state ${state}`;
+            text.textContent = `${SERVICE_STATES[state] ?? ''}${error ? ` ${error}` : ''}`;
+            const running = state === 'running' || state === 'changed';
+            document.querySelector('#startService').textContent = running ? 'Restart Service' : 'Start Service';
+            document.querySelector('#stopService').disabled = !running;
+        };
+
+        /**
+         * Starts, restarts, or stops the selected app's backend service. Its
+         * new state shows above the buttons; only a problem opens a dialog.
+         *
+         * @param {string} action - `startService` or `stopService`.
+         * @returns {Promise<void>}
+         */
+        const changeService = async (action) => {
+            const buttons = document.querySelectorAll('#service button');
+            buttons.forEach((button) => {
+                button.disabled = true;
+            });
+            try {
+                const response = await fetchJson(`/create/api/${model.selectedApp}/${action}`, { method: 'put' });
+                if (response.status !== 200) {
+                    await showResult(response, '', 'The backend service has a problem');
+                }
+            } finally {
+                buttons.forEach((button) => {
+                    button.disabled = false;
+                });
+                await showService();
+            }
+        };
+
+        /**
+         * Registers the click listeners on the buttons that start and stop the
+         * selected app's backend service.
+         */
+        const serviceHandler = () => {
+            for (const action of ['startService', 'stopService']) {
+                document.querySelector(`#${action}`).addEventListener('click', () => changeService(action));
+            }
+        };
+
+        /**
+         * Registers click listener on the "Validate Again" button.
+         */
+        const checkAppHandler = () => {
+            document.querySelector('#checkApp').addEventListener('click', () => {
+                checkApp();
+                showService();
+            });
+        };
+
+        /**
+         * Registers click listener on the "Set as Default" button.
+         * Calls `setDefaultApp` when triggered.
+         */
+        const setDefaultAppHandler = () => {
+            const button = document.querySelector('#setDefaultApp');
+            button.addEventListener('click', (e) => {
+                setDefaultApp();
+            });
+        }
+
+        /**
+         * Creates a new application via the `/create/api/apps` endpoint.
+         * On success, updates `model.selectedApp` and refreshes the app list.
+         *
+         * @param {string} appName - Name of the application to create.
+         * @param {boolean} demo - Include the demo pages, components, and services.
+         * @param {boolean} desktop - Make a desktop that opens the site's apps in windows.
+         * @returns {Promise<void>}
+         */
+        const createApp = async (appName, demo, desktop) => {
+            const request = await fetch('/create/api/apps', {
+                method: "post",
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: appName,
+                    demo: demo,
+                    desktop: desktop
+                })
+            });
+            const response = await request.json();
+            await showResult(response, 'App created', 'The app wasn\'t created');
+            if (response.status === 200) {
+                model.selectedApp = response.data;
+                getApps();
+            }
+        };
+
+        /** What a new app can start as, for the "Create a New App" dialog. */
+        const APP_KINDS = [
+            { value: 'starter', label: 'A small app', hint: 'A home page, a header, and a footer, ready for your own pages and components.' },
+            { value: 'demo', label: 'An app with the demo', hint: 'Also the example pages, components, and services, to learn from.' },
+            { value: 'desktop', label: 'A desktop', hint: 'Opens the site\'s apps in windows, with a taskbar and a launcher.' },
+        ];
+
+        /**
+         * Registers click listener on the "Create a New App" button: asks for
+         * the app's name and what it starts as (a small app, one with the
+         * demo, or a desktop) in one dialog, and calls `createApp`. The
+         * address `/create#desktop` (from the welcome page) opens it ready
+         * to make a Desktop app.
+         */
+        const createAppHandler = () => {
+            const askAndCreate = async (defaults = {}) => {
+                const { value, form } = await openDialog({
+                    title: 'Create an app',
+                    fill: (dialogForm) => {
+                        const nameInput = addNameField(dialogForm, 'App name', 'Orders');
+                        if (defaults.name) {
+                            nameInput.value = defaults.name;
+                        }
+                        const kinds = document.createElement('fieldset');
+                        const legend = document.createElement('legend');
+                        legend.textContent = 'Start with';
+                        kinds.append(legend, ...APP_KINDS.map((kind, index) => {
+                            const label = document.createElement('label');
+                            const radio = document.createElement('input');
+                            radio.type = 'radio';
+                            radio.name = 'kind';
+                            radio.value = kind.value;
+                            radio.checked = defaults.kind ? kind.value === defaults.kind : index === 0;
+                            const text = document.createElement('span');
+                            const hint = document.createElement('span');
+                            hint.className = 'hint';
+                            hint.textContent = kind.hint;
+                            text.append(kind.label, document.createElement('br'), hint);
+                            label.append(radio, text);
+                            return label;
+                        }));
+                        dialogForm.append(kinds);
+                    },
+                    buttons: [{ label: 'Cancel', value: 'cancel' }, { label: 'Create', value: 'create', primary: true }],
+                });
+                if (value !== 'create') {
+                    return;
+                }
+                const kind = form.elements.kind.value;
+                createApp(form.elements.name.value.trim(), kind === 'demo', kind === 'desktop');
+            };
+            document.querySelector('#createApp').addEventListener('click', () => askAndCreate());
+            if (location.hash === '#desktop') {
+                history.replaceState(null, '', location.pathname);
+                askAndCreate({ name: 'Desktop', kind: 'desktop' });
+            }
+        };
+
+        /**
+         * Makes an element with a class and text.
+         *
+         * @param {string} tag - The element's name, e.g. `p`.
+         * @param {string} className - Its class, or ''.
+         * @param {string} [text] - Its text.
+         * @returns {HTMLElement} The element.
+         */
+        const makeElement = (tag, className, text = '') => {
+            const element = document.createElement(tag);
+            element.className = className;
+            element.textContent = text;
+            return element;
+        };
+
+        /**
+         * Makes an app's choice for the "Install an app" dialog: its icon,
+         * title, description, and where it comes from. One that's already in
+         * src/apps can't be chosen.
+         *
+         * @param {object} app - The app, from `/create/api/install`.
+         * @returns {HTMLLabelElement} The choice.
+         */
+        const makeInstallChoice = (app) => {
+            const label = document.createElement('label');
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'app';
+            radio.required = true;
+            radio.value = JSON.stringify([app.source, app.name]);
+            radio.disabled = app.installed;
+            const icon = makeElement(app.icon ? 'img' : 'span', app.icon ? '' : 'no-icon');
+            if (app.icon) {
+                icon.src = app.icon;
+                icon.alt = '';
+            }
+            const text = document.createElement('span');
+            const about = [app.description, app.installed ? 'Already in src/apps.' : `From ${app.source}.`].filter(Boolean).join(' ');
+            text.append(app.title, document.createElement('br'), makeElement('span', 'hint', about));
+            label.append(radio, icon, text);
+            return label;
+        };
+
+        /**
+         * Shows what an app is before it's installed: its size, whether it has
+         * a backend service, the policy it needs, and the check's result. For
+         * an app from outside moonsault, also a warning, and a box to tick to
+         * say its authors are trusted.
+         *
+         * @param {HTMLElement} panel - Where to show it.
+         * @param {object} response - `{ message, status, data }` from `/create/api/install/:source/:appName`.
+         */
+        const showInstallDetails = (panel, response) => {
+            if (response.status !== 200) {
+                panel.replaceChildren(makeElement('p', 'text danger', response.message));
+                return;
+            }
+            const { name, outside, files, size, service, csp, check } = response.data;
+            const megabytes = size / 1024 / 1024;
+            const parts = [makeElement('p', '', `Installs as ${name}: ${files} files, ${megabytes < 0.1 ? `${Math.ceil(size / 1024)} KB` : `${megabytes.toFixed(1)} MB`}. ${service ? 'It has a backend service, which starts once it\'s installed.' : 'It has no backend service.'}`)];
+            if (outside) {
+                const label = makeElement('label', 'trust');
+                const box = document.createElement('input');
+                box.type = 'checkbox';
+                box.name = 'trusted';
+                box.required = true;
+                label.append(box, makeElement('span', '', 'I trust the people who made this app'));
+                parts.push(makeElement('p', 'text danger', response.message), label);
+            }
+            if (csp) {
+                parts.push(makeElement('p', 'text', `If your site sends a Content Security Policy, this app needs: ${csp}`));
+            }
+            parts.push(makeElement('p', 'text', `${check.problems.length === 0 ? 'It follows the moonsault rules.' : `Check: ${check.errors} error(s), ${check.warnings} warning(s).`}${outside ? ' Its text in localization.js is checked once it\'s installed.' : ''}`));
+            if (check.problems.length > 0) {
+                const list = makeElement('ul', 'problems');
+                list.append(...check.problems.map((problem) => makeElement('li', '', `${problem.severity}: ${problem.file}${problem.line ? `:${problem.line}` : ''}: ${problem.message}`)));
+                parts.push(list);
+            }
+            panel.replaceChildren(...parts);
+        };
+
+        /**
+         * Asks which app to install, from the examples and the folders in
+         * APP_SOURCES, showing what the chosen one is, and installs it. Then
+         * it's selected, like a new app.
+         *
+         * @returns {Promise<void>}
+         */
+        const installApp = async () => {
+            const listing = await fetchJson('/create/api/install', { cache: 'no-store' });
+            if (listing.status !== 200) {
+                await showResult(listing, '', 'The apps couldn\'t be listed');
+                return;
+            }
+            const { sources, apps } = listing.data;
+            const { value, form } = await openDialog({
+                title: 'Install an app',
+                text: 'Copies a finished app into src/apps, for you to use and change. To install from your own folders, list them in APP_SOURCES (see .env.example).',
+                fill: (dialogForm) => {
+                    const list = makeElement('fieldset', 'install-list');
+                    list.append(makeElement('legend', '', 'App'), ...apps.map(makeInstallChoice));
+                    const problems = sources.filter((source) => source.problem)
+                        .map((source) => makeElement('p', 'text danger', `${source.name} (${source.folder}): ${source.problem}`));
+                    const details = makeElement('div', 'install-details');
+                    details.setAttribute('aria-live', 'polite');
+                    list.addEventListener('change', async () => {
+                        const chosen = dialogForm.elements.app.value;
+                        const submit = dialogForm.querySelector('.buttons .primary');
+                        submit.disabled = true;
+                        details.replaceChildren(makeElement('p', 'text', 'Looking at the app...'));
+                        const response = await fetchJson(`/create/api/install/${JSON.parse(chosen).map(encodeURIComponent).join('/')}`, { cache: 'no-store' });
+                        // another app may have been chosen meanwhile
+                        if (dialogForm.elements.app.value === chosen) {
+                            showInstallDetails(details, response);
+                            submit.disabled = response.status !== 200;
+                        }
+                    });
+                    dialogForm.append(list, ...problems, details);
+                },
+                buttons: [{ label: 'Cancel', value: 'cancel' }, { label: 'Install', value: 'install', primary: true, disabled: true }],
+            });
+            if (value !== 'install' || !form.elements.app?.value) {
+                return;
+            }
+            const [source, name] = JSON.parse(form.elements.app.value);
+            const response = await fetchJson('/create/api/install', {
+                method: 'post',
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify({ source, name, trusted: form.elements.trusted?.checked === true }),
+            });
+            await showResult(response, 'App installed', 'The app wasn\'t installed');
+            if (response.status === 200) {
+                model.selectedApp = response.data;
+                getApps();
+            }
+        };
+
+        /**
+         * Registers the click listener on "Install an App". The address
+         * `/create#install` (the welcome page links to it) opens it straight away.
+         */
+        const installAppHandler = () => {
+            document.querySelector('#installApp').addEventListener('click', installApp);
+            if (location.hash === '#install') {
+                history.replaceState(null, '', location.pathname);
+                installApp();
+            }
+        };
+
+        /**
+         * Makes an app's icon, or an empty square when it has none.
+         *
+         * @param {object} app - The app, from `/create/api/apps/details`.
+         * @returns {HTMLElement} The icon.
+         */
+        const makeAppIcon = (app) => {
+            const icon = makeElement(app.icon ? 'img' : 'span', 'app-icon');
+            if (app.icon) {
+                icon.src = app.icon;
+                icon.alt = '';
+            }
+            return icon;
+        };
+
+        /**
+         * Reads the list of apps from `/create/api/apps/details` into the model.
+         *
+         * @returns {Promise<void>}
+         */
+        const loadApps = async () => {
+            const apps = await fetchJson('/create/api/apps/details', { cache: 'no-store' });
+            model.apps = Array.isArray(apps) ? apps : [];
+        };
+
+        /**
+         * Shows the list of apps, marking the chosen one and the default one,
+         * and the chosen app's name above its preview. With no apps, says how
+         * to get one.
+         */
+        const showApps = () => {
+            const list = document.querySelector('#apps');
+            // replacing the list would drop the keyboard's focus from it
+            const hadFocus = list.contains(document.activeElement);
+            list.replaceChildren(...model.apps.map((app) => {
+                const button = document.createElement('button');
+                button.className = 'app-row';
+                button.value = app.name;
+                button.title = app.name;
+                button.setAttribute('aria-current', String(app.name === model.selectedApp));
+                button.append(makeAppIcon(app), makeElement('span', 'title', app.title));
+                if (app.isDefault) {
+                    button.append(makeElement('span', 'badge', 'Default'));
+                }
+                const item = document.createElement('li');
+                item.append(button);
+                return item;
+            }));
+            const current = list.querySelector('[aria-current="true"]');
+            current?.scrollIntoView({ block: 'nearest' });
+            if (hadFocus) {
+                current?.focus();
+            }
+
+            const editorOpen = !document.querySelector('#theme-editor').hidden;
+            const app = model.apps.find(({ name }) => name === model.selectedApp);
+            document.querySelector('#no-apps').hidden = editorOpen || Boolean(app);
+            document.querySelector('#app').hidden = editorOpen || !app;
+            if (app) {
+                const header = document.querySelector('#app-header');
+                header.querySelector('.app-icon').replaceWith(makeAppIcon(app));
+                header.querySelector('#app-title').textContent = app.title;
+                header.querySelector('#app-default').hidden = !app.isDefault;
+                header.querySelector('#setDefaultApp').hidden = app.isDefault;
+                header.querySelector('.folder').textContent = `src/apps/${app.name}`;
+            }
+        };
+
+        /**
+         * Reads the apps again, shows them, and shows the chosen one's parts. The
+         * one that was chosen (e.g. one that was just created) stays chosen;
+         * otherwise it's the default app, or the first.
+         *
+         * @returns {Promise<void>}
+         */
+        const getApps = async () => {
+            await loadApps();
+            const chosen = model.apps.find(({ name }) => name === model.selectedApp)
+                ?? model.apps.find(({ isDefault }) => isDefault)
+                ?? model.apps[0];
+            model.selectedApp = chosen?.name ?? null;
+            if (!chosen) {
+                showInPreview('');
+            }
+            showApps();
+            updateAppAssets();
+        };
+
+        /**
+         * Lists the selected app's components and pages, each with a preview
+         * (previews.js). The previews are made the first time one of the two
+         * tabs is open, since that runs the app. A page's name opens it in the
+         * Preview tab.
+         *
+         * @returns {Promise<void>}
+         */
+        const showParts = async () => {
+            const app = model.selectedApp;
+            const appPath = `/apps/${encodeURIComponent(app)}/`;
+            model.previews?.stop();
+            model.previews = null;
+            const { makePreviews } = await import('/create/previews.js');
+            const [components, pages] = await Promise.all(['components', 'pages'].map(async (type) => {
+                const parts = await fetchJson(`/create/api/${app}/${type}/`, { cache: 'no-store' });
+                return {
+                    list: document.querySelector(`#${type}`),
+                    parts: Array.isArray(parts) ? parts : [],
+                };
+            }));
+            if (model.selectedApp !== app) {
+                return;
+            }
+            for (const { list, parts } of [components, pages]) {
+                list.replaceChildren(...parts.map((part) => {
+                    const item = makeElement('li', '');
+                    const about = makeElement('div', 'about');
+                    if (part.route) {
+                        const open = makeElement('button', 'open-page', part.name);
+                        open.title = 'Open in the Preview tab';
+                        open.addEventListener('click', () => {
+                            showInPreview(`${appPath}${part.route}`);
+                            showTab('tab-preview');
+                            document.querySelector('#tab-preview').focus();
+                        });
+                        about.append(open);
+                    } else {
+                        about.append(makeElement('span', 'name', part.name));
+                    }
+                    about.append(makeElement('span', 'where', part.route ?? `<${part.tag}>`));
+                    item.append(about);
+                    return item;
+                }));
+                document.querySelector(`#${list.id}-count`).textContent = parts.length;
+            }
+            model.previews?.stop(); // asked for twice at once
+            model.previews = makePreviews({ appPath, components, pages });
+            startPreviews();
+        };
+
+        /** Makes the previews, when the Components or Pages tab is open. */
+        const startPreviews = () => {
+            if (document.querySelector('#tab-components[aria-selected="true"], #tab-pages[aria-selected="true"]')) {
+                model.previews?.start();
+            }
+        };
+
+        /** Registers the click listeners on "Refresh Previews", for after the app's code has changed. */
+        const refreshPreviewsHandler = () => {
+            for (const button of document.querySelectorAll('.refresh-previews')) {
+                button.addEventListener('click', showParts);
+            }
+        };
+
+        /**
+         * Creates a new component via the `/create/api/${model.selectedApp}/components` endpoint.
+         * On success, refreshes the component list.
+         *
+         * @param {string} componentName - Name of the component to create.
+         * @returns {Promise<void>}
+         */
+        const createComponent = async (componentName) => {
+            const request = await fetch(`/create/api/${model.selectedApp}/components`, {
+                method: "post",
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: componentName
+                })
+            });
+            const response = await request.json();
+            await showResult(response, 'Component created', 'The component wasn\'t created');
+            if (response.status === 200) {
+                showParts();
+                checkApp();
+            }
+        };
+
+        /**
+         * Registers click listener on the "Create a New Component" button.
+         * Prompts for component name and calls `createComponent`.
+         */
+        const createComponentHandler = () => {
+            const button = document.querySelector('#createComponent');
+            button.addEventListener('click', async () => {
+                const componentName = await askName(`Create a component in ${model.selectedApp}`, 'Component name', 'TodoList', 'TodoList makes <c-todo-list>.');
+                if (componentName) {
+                    createComponent(componentName);
+                }
+            });
+        };
+
+        /**
+         * Creates a new page via the `/create/api/${model.selectedApp}/pages` endpoint.
+         * On success, refreshes the page list.
+         *
+         * @param {string} pageName - Name of the page to create.
+         * @returns {Promise<void>}
+         */
+        const createPage = async (pageName) => {
+            const request = await fetch(`/create/api/${model.selectedApp}/pages`, {
+                method: "post",
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: pageName
+                })
+            });
+            const response = await request.json();
+            await showResult(response, 'Page created', 'The page wasn\'t created');
+            if (response.status === 200) {
+                showParts();
+                checkApp();
+            }
+        };
+
+        /**
+         * Registers click listener on the "Create a New Page" button.
+         * Prompts for page name and calls `createPage`.
+         */
+        const createPageHandler = () => {
+            const button = document.querySelector('#createPage');
+            button.addEventListener('click', async () => {
+                const pageName = await askName(`Create a page in ${model.selectedApp}`, 'Page name', 'ShoppingCart', 'ShoppingCart makes <p-shopping-cart>, shown at #/shopping-cart.');
+                if (pageName) {
+                    createPage(pageName);
+                }
+            });
+        };
+
+        getApps();
+        selectAppHandler();
+        createAppHandler();
+        installAppHandler();
+        setDefaultAppHandler();
+        checkAppHandler();
+        testAccessibilityHandler();
+        refreshPreviewsHandler();
+        updateDesktopHandler();
+        serviceHandler();
+        appHandler();
+        deleteAppHandler();
+        previewToolsHandler();
+        /** Cached controller for the lazy-loaded Theme Editor module. */
+        let themeEditorController = null;
+
+        /**
+         * Asks for a new theme name (and optionally lets the user pick a base
+         * theme when `allowBase` is true).
+         *
+         * @param {object} [options]
+         * @param {boolean} [options.allowBase] - Show a "Start from" select of existing themes.
+         * @param {string} [options.defaultBase] - Initial base theme name.
+         * @returns {Promise<{name: string, base: string}|null>}
+         */
+        const askNewThemeOptions = async ({ allowBase = false, defaultBase = 'default' } = {}) => {
+            let nameField;
+            let baseField;
+            const { value } = await openDialog({
+                title: 'Create a theme',
+                text: 'A theme for the whole site. NightOps makes src/assets/themes/night-ops.css, and adds it to the theme switch.',
+                fill: (form) => {
+                    const nameLabel = document.createElement('label');
+                    nameLabel.textContent = 'Theme name';
+                    nameField = document.createElement('input');
+                    nameField.type = 'text';
+                    nameField.required = true;
+                    nameField.pattern = NAME_PATTERN;
+                    nameField.placeholder = 'NightOps';
+                    nameField.title = 'Start with a letter, then letters and numbers (e.g. NightOps).';
+                    nameLabel.append(nameField);
+                    form.append(nameLabel);
+                    if (allowBase && model.themes?.length) {
+                        const baseLabel = document.createElement('label');
+                        baseLabel.textContent = 'Start from';
+                        baseField = document.createElement('select');
+                        for (const theme of model.themes) {
+                            const opt = document.createElement('option');
+                            opt.value = theme.name;
+                            const label = typeof theme.label === 'string' ? theme.label : Object.values(theme.label)[0];
+                            opt.textContent = `${label} (${theme.name})`;
+                            if (theme.name === defaultBase) {
+                                opt.selected = true;
+                            }
+                            baseField.append(opt);
+                        }
+                        baseLabel.append(baseField);
+                        form.append(baseLabel);
+                    }
+                },
+                buttons: [
+                    { label: 'Cancel', value: 'cancel' },
+                    { label: 'Create', value: 'create', primary: true },
+                ],
+            });
+            if (value !== 'create') {
+                return null;
+            }
+            return {
+                name: nameField.value.trim(),
+                base: baseField ? baseField.value : defaultBase,
+            };
+        };
+
+        /**
+         * Opens a theme in the live Theme Editor panel.
+         *
+         * @param {string} themeName - Kebab-case theme name.
+         * @returns {Promise<void>}
+         */
+        const openThemeEditor = async (themeName) => {
+            if (!themeEditorController) {
+                const { createThemeEditor } = await import('/create/theme-editor.js');
+                themeEditorController = createThemeEditor({
+                    container: document.querySelector('#theme-editor'),
+                    askNewTheme: async (baseTheme) => {
+                        const chosen = await askNewThemeOptions({ allowBase: false, defaultBase: baseTheme });
+                        return chosen ? chosen.name : null;
+                    },
+                    showResult,
+                    onThemesChanged: () => getThemes(),
+                    onClose: () => showApps(),
+                });
+            }
+            const editor = document.querySelector('#theme-editor');
+            editor.hidden = false;
+            showApps();
+            await themeEditorController.open(themeName);
+        };
+
+        /**
+         * Lists the site's themes, marking its default, and shows the theme
+         * check's result (the same check as `node create check`).
+         *
+         * @returns {Promise<void>}
+         */
+        const getThemes = async () => {
+            const panel = document.querySelector('#themes-container');
+            const summary = panel.querySelector('.summary');
+            const count = document.querySelector('#themes-count');
+            const problems = panel.querySelector('.problems');
+            const response = await fetchJson('/create/api/themes', { cache: 'no-store' });
+            if (!response.themes) {
+                summary.textContent = response.message;
+                summary.className = 'summary error';
+                count.textContent = 'can\'t be read';
+                count.className = 'count error';
+                return;
+            }
+            model.themes = response.themes;
+            document.querySelector('#themes').replaceChildren(...response.themes.map((theme) => {
+                const item = document.createElement('li');
+                const row = document.createElement('div');
+                row.className = 'theme-row';
+                const label = typeof theme.label === 'string' ? theme.label : Object.values(theme.label)[0];
+                const title = makeElement('span', '', `${label} (${theme.name})${theme.name === response.defaultTheme ? ', the site\'s default' : ''}`);
+                const openBtn = makeElement('button', 'quiet', theme.editable ? 'Edit' : 'Customize');
+                openBtn.type = 'button';
+                openBtn.title = theme.editable
+                    ? `Edit ${label} in the live Theme Editor`
+                    : `Preview ${label} or use it as a starting point for a new theme`;
+                openBtn.addEventListener('click', () => openThemeEditor(theme.name));
+                row.append(title, openBtn);
+                item.append(row);
+                return item;
+            }));
+            import('/create/previews.js')
+                .then(({ showThemeSamples }) => showThemeSamples(document.querySelector('#themes'), response.themes.map(({ name }) => name)))
+                .catch((err) => console.warn('moonsault create: no previews of the themes.', err));
+            const result = response.check;
+            summary.textContent = result.problems.length === 0
+                ? 'The themes follow the moonsault rules.'
+                : `Themes: ${result.errors} error(s), ${result.warnings} warning(s)`;
+            summary.className = `summary ${result.errors > 0 ? 'error' : result.warnings > 0 ? 'warning' : ''}`;
+            // problems show in the heading too, since the panel is usually closed
+            const level = result.errors > 0 ? 'error' : result.warnings > 0 ? 'warning' : '';
+            count.textContent = level ? `${result.errors} error(s), ${result.warnings} warning(s)` : response.themes.length;
+            count.className = `count ${level}`;
+            problems.replaceChildren(...result.problems.map((problem) => {
+                const item = document.createElement('li');
+                const where = document.createElement('span');
+                where.className = `where ${problem.severity}`;
+                where.textContent = `${problem.severity}: ${problem.file}${problem.line ? `:${problem.line}` : ''} [${problem.rule}]`;
+                const message = document.createElement('span');
+                message.textContent = problem.message;
+                item.append(where, message);
+                return item;
+            }));
+        };
+
+        /**
+         * Registers the click listener on "Create a New Theme": asks for a
+         * name and base theme, creates the theme, lists the themes again, and
+         * opens it in the Theme Editor.
+         */
+        const createThemeHandler = () => {
+            document.querySelector('#createTheme').addEventListener('click', async () => {
+                const chosen = await askNewThemeOptions({ allowBase: true, defaultBase: 'default' });
+                if (!chosen || !chosen.name) {
+                    return;
+                }
+                const response = await (await fetch('/create/api/themes', {
+                    method: 'post',
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                    body: JSON.stringify(chosen),
+                })).json();
+                await showResult(response, 'Theme created', 'The theme wasn\'t created');
+                await getThemes();
+                if (response.status === 200 && response.data?.name) {
+                    await openThemeEditor(response.data.name);
+                }
+            });
+        };
+
+        createComponentHandler();
+        createPageHandler();
+        createThemeHandler();
+        getThemes();
+    </script>
+</body>
+
+</html>

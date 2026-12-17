@@ -1,0 +1,239 @@
+/*
+ * The moonsault theme: colours, type, spacing, and shapes shared by every app
+ * on the site, the desktop and its windows, moonsault create, and the
+ * welcome screen. base.css styles HTML elements with these; apps use them in
+ * their own CSS, e.g. `color: var(--m-text-muted)`.
+ *
+ * This file is the Default theme, and sets every property. The site's other
+ * themes are in assets/themes/ (one CSS file each, listed in themes.js), and
+ * change only what they need: `data-theme="NAME"` on <html> chooses one
+ * (set by lib/theme.js; no data-theme is the Default theme).
+ *
+ * Light and dark mode: every theme follows the operating system, unless
+ * `data-mode="light"` or `data-mode="dark"` is on <html> (set by
+ * lib/theme.js from the user's choice, remembered for the whole site).
+ *
+ * All of it is in the cascade layer `moonsault-theme`, so any style of an
+ * app's own (without a layer) wins, whatever its selector. To change the
+ * theme for one app, set any of these in its app.css, e.g.
+ *     :root { --m-accent: #0a8f6a; }
+ * or only for one mode:
+ *     :root[data-mode="dark"] { ... }  and  @media (prefers-color-scheme: dark) { :root:not([data-mode="light"]) { ... } }
+ */
+
+/* the site's other themes, before this file's rules in the same layer: each
+   sets its properties with :root[data-theme="NAME"], which wins over these */
+@import '../themes/themes.css' layer(moonsault-theme);
+
+@layer moonsault-theme {
+    /* ---- the same in both modes ---- */
+    :root {
+        /* type: the system's own fonts (nothing is downloaded) */
+        --m-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --m-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+        --m-font-size: 14px;
+        --m-font-size-sm: 12.5px;
+        --m-font-size-lg: 16px;
+        --m-font-size-xl: 20px;
+        --m-font-size-2xl: 26px;
+        --m-line-height: 1.5;
+        --m-font-weight-strong: 600;
+
+        /* spacing */
+        --m-space-1: 4px;
+        --m-space-2: 8px;
+        --m-space-3: 12px;
+        --m-space-4: 16px;
+        --m-space-5: 24px;
+        --m-space-6: 32px;
+
+        /* shapes */
+        --m-radius-sm: 4px;
+        --m-radius: 6px;
+        --m-radius-lg: 10px;
+        --m-control-height: 34px;
+
+        /* something selected or current (a list's selected row, the taskbar's
+           active window): a soft fill of the accent, pressed into its
+           background by --m-selected-shadow (set for each mode below) */
+        --m-selected-background: var(--m-accent-soft);
+
+        /* motion (off when the user prefers reduced motion) */
+        --m-duration: 0.15s;
+        --m-ease: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* ---- light ---- */
+    :root {
+        color-scheme: light;
+
+        /* surfaces, from the page behind everything to the things on top */
+        --m-bg: #f2f5f9;
+        --m-surface: #ffffff;
+        --m-surface-raised: #ffffff;
+        --m-surface-sunken: #e9eef4;
+        --m-hover: rgba(11, 23, 38, 0.05);
+        --m-border: #d4dce7;
+        --m-border-strong: #b5c3d4;
+
+        /* text */
+        --m-text: #0c1828;
+        --m-text-muted: #4c5d73;
+        --m-text-faint: #606c7d;
+
+        /* the accent (blue), and the two highlights from the same palette */
+        --m-accent: #0a66b9;
+        --m-accent-hover: #0959a3;
+        --m-accent-soft: rgba(10, 102, 185, 0.1);
+        --m-on-accent: #ffffff;
+        --m-teal: #0b7371;
+        --m-teal-soft: rgba(11, 115, 113, 0.1);
+        --m-violet: #7a2bb3;
+        --m-violet-soft: rgba(122, 43, 179, 0.1);
+
+        /* status */
+        --m-danger: #c0293f;
+        --m-danger-soft: rgba(192, 41, 63, 0.1);
+        --m-on-danger: #ffffff;
+        --m-success: #107555;
+        --m-success-soft: rgba(16, 117, 85, 0.1);
+        --m-warning: #8e5900;
+        --m-warning-soft: rgba(142, 89, 0, 0.12);
+
+        --m-focus: #0a66b9;
+        --m-selection: rgba(10, 102, 185, 0.2);
+
+        /* slight gradients: a sheen on raised things, and the accent's */
+        --m-gradient-raised: linear-gradient(180deg, #ffffff 0%, #f6f8fb 100%);
+        --m-gradient-accent: linear-gradient(180deg, #1679d3 0%, #0b63b5 100%);
+        --m-gradient-accent-hover: linear-gradient(180deg, #0f6dc2 0%, #08559c 100%);
+        --m-gradient-bar: linear-gradient(180deg, #fbfcfe 0%, #f0f4f9 100%);
+
+        /* the desktop's background */
+        --m-backdrop:
+            radial-gradient(ellipse 45% 40% at 10% 12%, rgba(20, 160, 155, 0.22), transparent 70%),
+            radial-gradient(ellipse 40% 35% at 88% 78%, rgba(150, 60, 210, 0.16), transparent 70%),
+            linear-gradient(155deg, #eaf2fb 0%, #d7e7f8 45%, #e6e4f6 100%);
+
+        --m-shadow-sm: 0 1px 2px rgba(12, 24, 40, 0.08);
+        --m-shadow: 0 4px 14px rgba(12, 24, 40, 0.1), 0 1px 3px rgba(12, 24, 40, 0.08);
+        --m-shadow-lg: 0 16px 40px rgba(12, 24, 40, 0.16), 0 2px 6px rgba(12, 24, 40, 0.08);
+        --m-selected-shadow: inset 0 1px 3px rgba(12, 24, 40, 0.2), inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 12%, transparent);
+    }
+
+    /* ---- dark: chosen, or the system's when nothing is chosen (keep the two blocks the same) ---- */
+    :root[data-mode="dark"] {
+        color-scheme: dark;
+
+        --m-bg: #050b14;
+        --m-surface: #0b1522;
+        --m-surface-raised: #0f1c2c;
+        --m-surface-sunken: #07101b;
+        --m-hover: rgba(160, 200, 255, 0.06);
+        --m-border: #1b2a3d;
+        --m-border-strong: #2a3e57;
+
+        --m-text: #e5edf7;
+        --m-text-muted: #94a6bd;
+        --m-text-faint: #77889d;
+
+        --m-accent: #40a0f2;
+        --m-accent-hover: #62b4ff;
+        --m-accent-soft: rgba(64, 160, 242, 0.16);
+        --m-on-accent: #ffffff;
+        --m-teal: #2bb3ae;
+        --m-teal-soft: rgba(43, 179, 174, 0.15);
+        --m-violet: #b978ee;
+        --m-violet-soft: rgba(185, 120, 238, 0.16);
+
+        --m-danger: #f15f72;
+        --m-danger-soft: rgba(241, 95, 114, 0.15);
+        --m-on-danger: #050b14;
+        --m-success: #33c39a;
+        --m-success-soft: rgba(51, 195, 154, 0.15);
+        --m-warning: #e3a53c;
+        --m-warning-soft: rgba(227, 165, 60, 0.15);
+
+        --m-focus: #4fb2ff;
+        --m-selection: rgba(64, 160, 242, 0.35);
+
+        --m-gradient-raised: linear-gradient(180deg, #132234 0%, #0f1c2c 100%);
+        --m-gradient-accent: linear-gradient(180deg, #1777cc 0%, #0b5eae 100%);
+        --m-gradient-accent-hover: linear-gradient(180deg, #1d82dc 0%, #0e68bf 100%);
+        --m-gradient-bar: linear-gradient(180deg, #112033 0%, #0c1827 100%);
+
+        --m-backdrop:
+            radial-gradient(ellipse 40% 35% at 9% 14%, rgba(18, 128, 125, 0.55), transparent 70%),
+            radial-gradient(ellipse 38% 32% at 86% 76%, rgba(122, 16, 150, 0.6), transparent 70%),
+            radial-gradient(ellipse 55% 45% at 52% 52%, rgba(16, 132, 232, 0.45), transparent 75%),
+            linear-gradient(150deg, #01060d 0%, #042347 38%, #064a92 58%, #1b1b5a 80%, #050512 100%);
+
+        --m-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+        --m-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+        --m-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+        --m-selected-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 22%, transparent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-mode="light"]) {
+            color-scheme: dark;
+
+            --m-bg: #050b14;
+            --m-surface: #0b1522;
+            --m-surface-raised: #0f1c2c;
+            --m-surface-sunken: #07101b;
+            --m-hover: rgba(160, 200, 255, 0.06);
+            --m-border: #1b2a3d;
+            --m-border-strong: #2a3e57;
+
+            --m-text: #e5edf7;
+            --m-text-muted: #94a6bd;
+            --m-text-faint: #77889d;
+
+            --m-accent: #40a0f2;
+            --m-accent-hover: #62b4ff;
+            --m-accent-soft: rgba(64, 160, 242, 0.16);
+            --m-on-accent: #ffffff;
+            --m-teal: #2bb3ae;
+            --m-teal-soft: rgba(43, 179, 174, 0.15);
+            --m-violet: #b978ee;
+            --m-violet-soft: rgba(185, 120, 238, 0.16);
+
+            --m-danger: #f15f72;
+            --m-danger-soft: rgba(241, 95, 114, 0.15);
+            --m-on-danger: #050b14;
+            --m-success: #33c39a;
+            --m-success-soft: rgba(51, 195, 154, 0.15);
+            --m-warning: #e3a53c;
+            --m-warning-soft: rgba(227, 165, 60, 0.15);
+
+            --m-focus: #4fb2ff;
+            --m-selection: rgba(64, 160, 242, 0.35);
+
+            --m-gradient-raised: linear-gradient(180deg, #132234 0%, #0f1c2c 100%);
+            --m-gradient-accent: linear-gradient(180deg, #1777cc 0%, #0b5eae 100%);
+            --m-gradient-accent-hover: linear-gradient(180deg, #1d82dc 0%, #0e68bf 100%);
+            --m-gradient-bar: linear-gradient(180deg, #112033 0%, #0c1827 100%);
+
+            --m-backdrop:
+                radial-gradient(ellipse 40% 35% at 9% 14%, rgba(18, 128, 125, 0.55), transparent 70%),
+                radial-gradient(ellipse 38% 32% at 86% 76%, rgba(122, 16, 150, 0.6), transparent 70%),
+                radial-gradient(ellipse 55% 45% at 52% 52%, rgba(16, 132, 232, 0.45), transparent 75%),
+                linear-gradient(150deg, #01060d 0%, #042347 38%, #064a92 58%, #1b1b5a 80%, #050512 100%);
+
+            --m-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+            --m-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+            --m-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+            --m-selected-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px color-mix(in srgb, var(--m-accent) 22%, transparent);
+        }
+    }
+
+    /* no motion when the system asks for less, in every theme (:root[data-theme]
+       is as specific as a theme's own block, and comes after it) */
+    @media (prefers-reduced-motion: reduce) {
+        :root,
+        :root[data-theme] {
+            --m-duration: 0s;
+        }
+    }
+}

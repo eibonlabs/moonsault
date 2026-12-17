@@ -1,0 +1,302 @@
+/* the API explorer at /api/docs/ (server/api-docs.js), on the site's theme
+   (theme.css and base.css, linked before this file) */
+html {
+    min-height: 100%;
+    background: var(--m-backdrop) fixed;
+}
+
+body {
+    background: transparent;
+}
+
+.top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--m-space-4);
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: var(--m-space-5) var(--m-space-5) var(--m-space-4);
+}
+
+.top h1 {
+    margin: 0 0 var(--m-space-2);
+    font-size: var(--m-font-size-2xl);
+}
+
+.intro {
+    margin: 0;
+    max-width: 70ch;
+    color: var(--m-text-muted);
+}
+
+.links {
+    display: flex;
+    align-items: center;
+    gap: var(--m-space-4);
+    flex-shrink: 0;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    gap: var(--m-space-4);
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--m-space-5) var(--m-space-6);
+    align-items: start;
+}
+
+.sidebar,
+#detail {
+    background: var(--m-surface);
+    border: 1px solid var(--m-border);
+    border-radius: var(--m-radius-lg);
+    box-shadow: var(--m-shadow-sm);
+}
+
+.sidebar {
+    /* kept on screen below the site's bar (<m-site-bar>) */
+    position: sticky;
+    top: calc(var(--m-site-bar-height, 0px) + var(--m-space-4));
+    max-height: calc(100vh - var(--m-site-bar-height, 0px) - 2 * var(--m-space-4));
+    overflow: auto;
+    padding: var(--m-space-3);
+}
+
+.sidebar label {
+    display: block;
+    margin: 0 var(--m-space-1) var(--m-space-1);
+    font-size: var(--m-font-size-sm);
+    color: var(--m-text-muted);
+}
+
+.sidebar select,
+.sidebar input {
+    width: 100%;
+    margin-bottom: var(--m-space-3);
+}
+
+.sidebar h2 {
+    margin: var(--m-space-3) var(--m-space-2) var(--m-space-2);
+    font-size: var(--m-font-size-sm);
+    color: var(--m-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.sidebar ul {
+    list-style: none;
+    margin: 0 0 var(--m-space-3);
+    padding: 0;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: var(--m-space-2);
+    padding: var(--m-space-1) var(--m-space-2);
+    border-radius: var(--m-radius-sm);
+    color: var(--m-text);
+    text-decoration: none;
+}
+
+.sidebar a:hover {
+    background: var(--m-hover);
+}
+
+/* the endpoint being shown: pressed into the list, like the theme's other selected things */
+.sidebar a[aria-current="page"] {
+    background: var(--m-selected-background);
+    box-shadow: var(--m-selected-shadow);
+}
+
+.sidebar .path {
+    font-family: var(--m-font-mono);
+    font-size: var(--m-font-size-sm);
+    overflow-wrap: anywhere;
+}
+
+.problem-count {
+    margin: 0 var(--m-space-2) var(--m-space-2);
+    font-size: var(--m-font-size-sm);
+    color: var(--m-warning);
+}
+
+.method {
+    flex-shrink: 0;
+    min-width: 4.6em;
+    padding: 2px var(--m-space-1);
+    border-radius: var(--m-radius-sm);
+    font-family: var(--m-font-mono);
+    font-size: 0.75rem;
+    font-weight: var(--m-font-weight-strong);
+    text-align: center;
+    background: var(--m-accent-soft);
+    color: var(--m-accent);
+}
+
+.method-post { background: var(--m-success-soft); color: var(--m-success); }
+.method-put,
+.method-patch { background: var(--m-warning-soft); color: var(--m-warning); }
+.method-delete { background: var(--m-danger-soft); color: var(--m-danger); }
+
+#detail {
+    padding: var(--m-space-5);
+    min-width: 0;
+}
+
+#detail:focus {
+    outline: none;
+}
+
+.crumb {
+    margin: 0 0 var(--m-space-1);
+    color: var(--m-text-muted);
+    font-size: var(--m-font-size-sm);
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--m-space-3);
+    margin-top: 0;
+}
+
+.title code {
+    font-size: var(--m-font-size-lg);
+    overflow-wrap: anywhere;
+}
+
+.title .method {
+    font-size: var(--m-font-size-sm);
+}
+
+#detail h3 {
+    margin-top: var(--m-space-5);
+}
+
+#detail table {
+    width: 100%;
+}
+
+.source,
+.muted,
+.optional {
+    color: var(--m-text-muted);
+}
+
+.source {
+    font-size: var(--m-font-size-sm);
+}
+
+.optional {
+    font-size: var(--m-font-size-sm);
+}
+
+.deprecated {
+    padding: var(--m-space-2) var(--m-space-3);
+    border-radius: var(--m-radius);
+    background: var(--m-warning-soft);
+}
+
+.try {
+    margin-top: var(--m-space-5);
+    padding: var(--m-space-4);
+    border-radius: var(--m-radius-lg);
+    background: var(--m-surface-sunken);
+    border: 1px solid var(--m-border);
+}
+
+.try h3 {
+    margin-top: 0;
+}
+
+.try fieldset {
+    margin-bottom: var(--m-space-3);
+}
+
+.field {
+    display: grid;
+    gap: var(--m-space-1);
+    margin-bottom: var(--m-space-3);
+}
+
+.field small {
+    color: var(--m-text-muted);
+}
+
+.try textarea {
+    width: 100%;
+    font-family: var(--m-font-mono);
+    font-size: var(--m-font-size-sm);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: var(--m-space-3);
+}
+
+.actions small {
+    color: var(--m-text-muted);
+}
+
+.body-error {
+    margin: 0;
+    color: var(--m-danger);
+}
+
+.body-error:empty {
+    display: none;
+}
+
+.result:not(:empty) {
+    margin-top: var(--m-space-4);
+}
+
+.status {
+    margin: 0 0 var(--m-space-2);
+}
+
+.status-ok strong { color: var(--m-success); }
+.status-warn strong { color: var(--m-warning); }
+.status-error strong { color: var(--m-danger); }
+
+.documented {
+    color: var(--m-text-muted);
+}
+
+.result details {
+    margin-bottom: var(--m-space-2);
+}
+
+.result pre {
+    max-height: 480px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.problems {
+    margin-top: var(--m-space-5);
+    padding: var(--m-space-3);
+    border-radius: var(--m-radius);
+    background: var(--m-warning-soft);
+}
+
+@media (max-width: 800px) {
+    .top {
+        flex-direction: column;
+    }
+
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sidebar {
+        position: static;
+        max-height: 320px;
+    }
+}

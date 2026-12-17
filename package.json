@@ -1,0 +1,30 @@
+{
+  "name": "moonsault",
+  "version": "2.0.0",
+  "description": "A super lightweight framework for building applications with native web components.",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server/dev.js",
+    "start:nobuild": "node server/server.js --src",
+    "start:prod": "node server/server.js --prod",
+    "build": "node build/build.js",
+    "build:once": "node build/build.js --once",
+    "server": "node server/server.js",
+    "test": "node --test tests/unit/",
+    "check": "node create check",
+    "test:browser": "playwright test -c tests/browser",
+    "lint": "eslint src/lib src/assets/themes/themes.js build server create examples docs/wiki/viewer tests",
+    "docs": "node build/docs.js"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "author": "Eibon.labs",
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.2.0",
+    "globals": "^17.4.0"
+  }
+}
