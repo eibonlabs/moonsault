@@ -51,7 +51,7 @@ Checks an app.
 | `options` (optional) | `object` |  |
 | `options.appName` (optional) | `string` | The name in index.html's data-app (defaults to the directory name). |
 | `options.files` (optional) | `string[]` | The files to check, relative to the directory (defaults to all of them). |
-| `options.runLocalization` (optional) | `boolean` | Check the text in localization.js, which means running it. `false` for an app that isn't trusted yet: Node.js's `vm` doesn't keep code from the computer. Default: `true`. |
+| `options.runLocalization` (optional) | `boolean` | Check the text in localization.js (parsed statically without executing code). Default: `true`. |
 
 **Returns** `Promise<{app: string, problems: object[], errors: number, warnings: number}>`
 
@@ -70,7 +70,7 @@ the app; routes whose path can't be worked out are left out.
 
 **Returns** `Array<{method: string, path: string, index: number}>`: e.g. `{ method: 'GET', path: '/api/todos/:id' }`.
 
-<sub>`create/create/api/services/check.js:684`</sub>
+<sub>`create/create/api/services/check.js:746`</sub>
 
 ### `formatResult(result)`
 
@@ -82,7 +82,7 @@ Formats a check result as text for the terminal.
 
 **Returns** `string`
 
-<sub>`create/create/api/services/check.js:784`</sub>
+<sub>`create/create/api/services/check.js:846`</sub>
 
 ### `start(app)`
 
@@ -92,7 +92,7 @@ Registers the check endpoint used by the create GUI.
 | --- | --- | --- |
 | `app` | `object` | The server's app (server/http-app.js). |
 
-<sub>`create/create/api/services/check.js:804`</sub>
+<sub>`create/create/api/services/check.js:866`</sub>
 
 ## Inside the module
 
@@ -261,7 +261,7 @@ without a trailing `/`, and with every `:name` the same.
 
 **Returns** `string`
 
-<sub>`create/create/api/services/check.js:715`</sub>
+<sub>`create/create/api/services/check.js:777`</sub>
 
 ### `checkDocs(files, read, report)`
 
@@ -274,7 +274,7 @@ method, and route has one, and each one can be read.
 | `read` | `function(string): string` | Reads a file of the app. |
 | `report` | `function(string, string, string, number, string): void` | Adds a problem (severity, rule, file, line, message). |
 
-<sub>`create/create/api/services/check.js:725`</sub>
+<sub>`create/create/api/services/check.js:787`</sub>
 
 ### `summarize(app, problems)`
 
@@ -287,4 +287,4 @@ Makes an app's check result: its problems and how many are errors and warnings.
 
 **Returns** `{app: string, problems: object[], errors: number, warnings: number}`
 
-<sub>`create/create/api/services/check.js:771`</sub>
+<sub>`create/create/api/services/check.js:833`</sub>

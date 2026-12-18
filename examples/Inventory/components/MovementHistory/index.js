@@ -40,6 +40,9 @@ customElements.define(componentName, class extends HTMLElement {
             this.#movements = movements;
             this.querySelector('.error').hidden = true;
         } catch (err) {
+            if (id !== this.dataset.id) {
+                return; // a different item was chosen while loading
+            }
             this.#movements = [];
             // the item was just deleted: nothing to show, and no error either
             this.querySelector('.error').hidden = err.status === 404;

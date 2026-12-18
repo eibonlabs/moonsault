@@ -263,8 +263,8 @@ const findApp = (name, sourceName, sources = appSources()) => {
 };
 
 /**
- * Looks at an app before it's installed, without running any of an outside
- * app's code (the check leaves out its localization.js, which it would have to run).
+ * Looks at an app before it's installed, without executing any of its code
+ * (`localization.js` is parsed statically).
  *
  * @param {string} name - The app's name.
  * @param {string} [sourceName] - The source's name.
@@ -278,7 +278,7 @@ const findApp = (name, sourceName, sources = appSources()) => {
 const inspectApp = async (name, sourceName, sources) => {
     const { dir, source } = findApp(name, sourceName, sources);
     const files = filesToInstall(dir);
-    const html = readIndexHtml(dir);
+    const html = readIndexHtml(dir).replace(/<!--[\s\S]*?-->/g, '');
     const meta = /<meta\b[^>]*\bname\s*=\s*["']moonsault-csp["'][^>]*>/i.exec(html);
     return {
         name,
@@ -287,8 +287,8 @@ const inspectApp = async (name, sourceName, sources) => {
         files: files.length,
         size: files.reduce((total, rel) => total + fs.statSync(path.join(dir, rel)).size, 0),
         service: files.includes('api/services.js'),
-        csp: (meta && /\bcontent\s*=\s*"([^"]*)"/i.exec(meta[0])?.[1].trim()) || '',
-        check: await checkApp(dir, { appName: name, files, runLocalization: !source.outside }),
+        csp: (meta && (/\bcontent\s*=\s*"([^"]*)"/i.exec(meta[0])?.[1] ?? /\bcontent\s*=\s*'([^']*)'/i.exec(meta[0])?.[1])?.trim()) || '',
+        check: await checkApp(dir, { appName: name, files }),
     };
 };
 

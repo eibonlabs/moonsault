@@ -1,9 +1,8 @@
-/*
- * Hash based router.
- *
- * Routes look like `#/about`. URL parameters go after the route, inside the
- * hash: `#/detail?id=3`. The page for the current route is shown in the
- * element with id="page".
+/**
+ * @module router
+ * @description Hash-based router. Routes look like `#/about`. URL parameters go
+ * after the route, inside the hash: `#/detail?id=3`. The page for the current
+ * route is shown in the element with `id="page"`.
  */
 
 /** Longest a page transition may take before the page is swapped anyway (ms). */
@@ -27,7 +26,7 @@ const getAnimationTime = (element) => {
     const toMs = (value) => (value.trim().endsWith('ms') ? parseFloat(value) : parseFloat(value) * 1000) || 0;
     const durations = style.animationDuration.split(',').map(toMs);
     const delays = style.animationDelay.split(',').map(toMs);
-    return Math.max(...durations.map((duration, i) => duration + (delays[i] || 0)));
+    return Math.max(0, ...durations.map((duration, i) => duration + (delays[i] || 0)));
 };
 
 /**
@@ -88,6 +87,8 @@ const setPage = (page, route) => {
     if (cancelPendingSwap) {
         cancelPendingSwap();
         pageElement.setAttribute('data-transition', 'in');
+        // force reflow so switching back to 'out' below restarts the CSS animation
+        void pageElement.offsetWidth;
     }
 
     // same route: only the URL parameters changed (a link, navigate(), or the

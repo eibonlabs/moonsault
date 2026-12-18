@@ -14,6 +14,16 @@ const path = require('path');
 const SOURCE_FILE = /\.(c|m)?js(\.map)?$/i;
 
 /**
+ * Normalizes a single path segment for server-only checks: lowercases it,
+ * strips Windows NTFS alternate data stream suffixes (`:stream`), and removes
+ * trailing dots/spaces that NTFS silently ignores.
+ *
+ * @param {string} segment
+ * @returns {string}
+ */
+const normalizeSegment = (segment) => segment.toLowerCase().split(':')[0].replace(/[. ]+$/, '');
+
+/**
  * Normalizes slashes, `.`/`..` segments, and trailing slashes in a path so
  * non-canonical forms cannot bypass segment checks.
  *
@@ -50,9 +60,6 @@ const isServiceSourceRequest = (requestPath) => {
         // the static file server rejects badly encoded paths too
         return true;
     }
-    if (decoded.includes(':')) {
-        return true;
-    }
     return isServiceSourcePath(decoded);
 };
 
@@ -65,7 +72,7 @@ const isServiceSourceRequest = (requestPath) => {
  * @returns {boolean}
  */
 const isServiceSourcePath = (filePath) => {
-    const segments = normalizeCheckPath(filePath).toLowerCase().split('/');
+    const segments = normalizeCheckPath(filePath).split('/').map(normalizeSegment);
     // services live in apps/<app>/api/ (a component named "Api" is not a service)
     const inServiceDirectory = segments.some((segment, i) => segment === 'api' && segments[i - 2] === 'apps');
     return inServiceDirectory && isServiceSourceFile(segments[segments.length - 1]);
@@ -83,7 +90,7 @@ const DATA_FOLDER = 'data';
  * @returns {boolean}
  */
 const isAppDataPath = (filePath) => {
-    const segments = normalizeCheckPath(filePath).toLowerCase().split('/');
+    const segments = normalizeCheckPath(filePath).split('/').map(normalizeSegment);
     return segments.some((segment, i) => segment === DATA_FOLDER && segments[i - 2] === 'apps');
 };
 
@@ -110,9 +117,6 @@ const isServerOnlyRequest = (requestPath) => {
     try {
         decoded = decodeURIComponent(requestPath);
     } catch {
-        return true;
-    }
-    if (decoded.includes(':')) {
         return true;
     }
     return isServerOnlyPath(decoded);

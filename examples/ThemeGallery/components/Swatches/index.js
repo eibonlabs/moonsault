@@ -35,6 +35,7 @@ customElements.define(componentName, class extends HTMLElement {
             preview.textContent = 'Aa';
             preview.style.color = variable;
             preview.classList.toggle('on-accent', token === '--m-on-accent');
+            preview.classList.toggle('on-danger', token === '--m-on-danger');
         } else if (kind === 'shadow' || kind === 'radius') {
             const card = document.createElement('span');
             card.className = 'card';

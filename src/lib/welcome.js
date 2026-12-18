@@ -1,10 +1,9 @@
 /**
  * @module Welcome
  * @description The page shown when the site has no default app yet (a new
- * copy of moonsault). It says how to make an app, and has buttons that open
- * moonsault create and that open moonsault create ready to make a desktop app.
- * Both use moonsault create, which only the development server has; on any
- * other server the page says how to do it with `node create` instead.
+ * copy of moonsault). It explains how to create an app (via moonsault create or
+ * `node create` in a terminal), and provides actions to open moonsault create
+ * or jump straight to creating a desktop app.
  *
  * moonsault.js loads this module only when there's no app to show.
  */

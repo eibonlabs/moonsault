@@ -1,7 +1,11 @@
 const localization = {
     en: {
         "testLocalization": "Localization works!",
-        "localizeHelloWorld": "Nested localization"
+        "helloWorldIntro": "This is Hello World component!",
+        "helloWorldButton": "Click me!",
+        "helloWorldTitle": "Hello World!",
+        "helloWorldDialogText": "The component's helloWorld() method opened this dialog.",
+        "closeButton": "Close"
     }
 };
 

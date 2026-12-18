@@ -11,6 +11,9 @@ import { buildComponent } from '../../../../lib/moonsault.js';
  */
 const load = async (file) => {
     const response = await fetch(`${moonsault.currentAppPath}components/EmptyState/${file}`);
+    if (!response.ok) {
+        throw new Error(`Unable to load EmptyState/${file} (${response.status})`);
+    }
     return response.text();
 };
 
@@ -22,10 +25,17 @@ customElements.define(componentName, class extends HTMLElement {
 
     // connect component
     async connectedCallback() {
-        const [html, css] = await files;
-        if (!buildComponent(html, css, this)) {
-            return; // already built (it was moved in the page)
+        try {
+            const [html, css] = await files;
+            if (!this.isConnected) {
+                return;
+            }
+            if (!buildComponent(html, css, this)) {
+                return; // already built (it was moved in the page)
+            }
+            console.info('EmptyState Component Connected');
+        } catch (err) {
+            console.error(err);
         }
-        console.info('EmptyState Component Connected');
     }
 });

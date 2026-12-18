@@ -821,20 +821,23 @@ test('moonsault create shows previews of themes, pages, and components, from ope
 
     // a page opens in the Preview tab
     await page.getByRole('button', { name: 'About', exact: true }).click();
-    await expect(page.frameLocator('#preview').locator('p-about')).toBeVisible();
+    await expect(page.frameLocator('#preview').frameLocator('#app').locator('p-about')).toBeVisible();
 
-    // a desktop's remembered windows stay as they were
+    // a desktop's remembered windows (on the site origin) stay as they were
     const layout = JSON.stringify([{ id: 'Todo', geometry: { x: 900, y: 500, width: 1000, height: 700 }, state: 'normal', active: true }]);
     await page.locator('#apps button[value="Desk"]').click();
     await expect(page.locator('#pages li')).toHaveCount(1);
-    await expect(page.frameLocator('#preview').locator('m-desktop')).toBeVisible();
+    await expect(page.frameLocator('#preview').frameLocator('#app').locator('m-desktop')).toBeVisible();
     // the app in the Preview tab is for using, so it does save: leave it out of this
     await page.locator('#preview').evaluate((frame) => frame.remove());
-    await page.evaluate((value) => localStorage.setItem('moonsault:desktop:Desk', value), layout);
+    const sitePage = await page.context().newPage();
+    await sitePage.goto('/apps/');
+    await sitePage.evaluate((value) => localStorage.setItem('moonsault:desktop:Desk', value), layout);
     await page.getByRole('tab', { name: 'Pages' }).click();
     await ready();
     await expect(page.locator('#pages .thumbnail').frameLocator('iframe').locator('m-window')).toHaveCount(1);
-    expect(await page.evaluate(() => localStorage.getItem('moonsault:desktop:Desk'))).toBe(layout);
+    expect(await sitePage.evaluate(() => localStorage.getItem('moonsault:desktop:Desk'))).toBe(layout);
+    await sitePage.close();
 });
 
 test('moonsault create installs an app once it\'s trusted, runs its service without a restart, and deletes it', async ({ page, request }) => {
@@ -860,7 +863,7 @@ test('moonsault create installs an app once it\'s trusted, runs its service with
     await expect(dialog).toContainText('Installed TeamApp from team-apps');
     await dialog.getByRole('button', { name: 'OK' }).click();
     await expect(page.locator('#apps [aria-current="true"]')).toHaveText('TeamApp');
-    await expect(page.frameLocator('#preview').locator('p-home')).toBeVisible();
+    await expect(page.frameLocator('#preview').frameLocator('#app').locator('p-home')).toBeVisible();
     const [view] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'View App' }).click()]);
     await expect(view).toHaveURL(/\/apps\/TeamApp\//);
     await view.close();
@@ -898,9 +901,9 @@ test('moonsault create installs an app once it\'s trusted, runs its service with
 
 test('moonsault create\'s preview goes back, forward, and reloads, within the chosen app', async ({ page }) => {
     await page.goto('/create/');
-    const preview = page.frameLocator('#preview');
+    const preview = page.frameLocator('#preview').frameLocator('#app');
     const [back, forward, reload] = ['Back', 'Forward', 'Reload'].map((name) => page.getByRole('button', { name, exact: true }));
-    const hash = () => page.evaluate(() => document.querySelector('#preview').contentWindow.location.hash);
+    const hash = () => page.evaluate(() => document.querySelector('#preview').dataset.hash || '');
     // the app's parts are tabs, which the arrow keys move between
     await expect(page.locator('#createComponent')).toBeHidden();
     await page.getByRole('tab', { name: 'Preview' }).focus();

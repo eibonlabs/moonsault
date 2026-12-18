@@ -47,7 +47,7 @@ and regular expressions inside it.
 
 **Returns** `number`: Index of the matching closing bracket, or -1 if there's none.
 
-<sub>`server/doc-comments.js:115`</sub>
+<sub>`server/doc-comments.js:122`</sub>
 
 ### `parameterNames(list)`
 
@@ -59,7 +59,7 @@ Reads a function's parameter names from its parameter list.
 
 **Returns** `Array<string\|null>`: One name for each parameter; null for one that is destructured (`{ a, b }` or `[a, b]`).
 
-<sub>`server/doc-comments.js:191`</sub>
+<sub>`server/doc-comments.js:198`</sub>
 
 ### `scan(source)`
 
@@ -73,7 +73,7 @@ anything else).
 
 **Returns** `{comments: object[], lines: object[]}`: `comments` has `{ text, start, end, doc }` for each block comment (`doc` for `/** *\/` ones); `lines` has `{ start, context }` for each line, where `context` is null at the top of the module, or `{ kind, name }` (`kind` is `class`, `object`, `template` (inside a template literal's `${}`), or `other`).
 
-<sub>`server/doc-comments.js:212`</sub>
+<sub>`server/doc-comments.js:219`</sub>
 
 ### `parseComment(text)`
 
@@ -85,7 +85,7 @@ Splits a doc comment into its description and its tags.
 
 **Returns** `{description: string, tags: Array<{tag: string, text: string, offset: number}>}`: `offset` is the tag's line within the comment, counted from 0.
 
-<sub>`server/doc-comments.js:397`</sub>
+<sub>`server/doc-comments.js:405`</sub>
 
 ### `readType(text)`
 
@@ -97,7 +97,7 @@ Reads a `{type}` from the start of a tag's text.
 
 **Returns** `{type: string, rest: string}`: `type` is '' if there's none.
 
-<sub>`server/doc-comments.js:432`</sub>
+<sub>`server/doc-comments.js:440`</sub>
 
 ### `readName(text)`
 
@@ -110,7 +110,7 @@ as in `@param {string} [name='x'] - What it is.`
 
 **Returns** `{name: string, optional: boolean, defaultValue: string, description: string}`
 
-<sub>`server/doc-comments.js:450`</sub>
+<sub>`server/doc-comments.js:458`</sub>
 
 ### `readTags(comment, problem)`
 
@@ -123,7 +123,7 @@ Turns a doc comment's tags into a description of the thing it documents.
 
 **Returns** `object`: `{ description, params, returns, throws, properties, examples, deprecated, see, typedef, callback, type, module, private, endpoint, path, query, body, responses }`.
 
-<sub>`server/doc-comments.js:481`</sub>
+<sub>`server/doc-comments.js:489`</sub>
 
 ### `exportedNames(source)`
 
@@ -136,7 +136,7 @@ and `module.exports = { ... }` (or `= name`, or `module.exports.name =`).
 
 **Returns** `Set<string>`
 
-<sub>`server/doc-comments.js:742`</sub>
+<sub>`server/doc-comments.js:750`</sub>
 
 ### `readSource(source)`
 
@@ -157,7 +157,7 @@ const { declarations } = readSource(fs.readFileSync('src/lib/router.js', 'utf8')
 declarations.filter((d) => !d.doc).map((d) => d.name); // the undocumented ones
 ```
 
-<sub>`server/doc-comments.js:785`</sub>
+<sub>`server/doc-comments.js:793`</sub>
 
 ### `needsDoc(declaration)`
 
@@ -175,7 +175,7 @@ may have one.
 
 **Returns** `boolean`
 
-<sub>`server/doc-comments.js:885`</sub>
+<sub>`server/doc-comments.js:893`</sub>
 
 ### `undocumented(declarations)`
 
@@ -188,7 +188,7 @@ getter and setter of the same name share one comment.
 
 **Returns** `object[]`
 
-<sub>`server/doc-comments.js:905`</sub>
+<sub>`server/doc-comments.js:913`</sub>
 
 ### `checkDeclaration(declaration)`
 
@@ -201,7 +201,7 @@ real parameter, and every parameter is documented.
 
 **Returns** `Array<{line: number, message: string, severity: string}>`
 
-<sub>`server/doc-comments.js:923`</sub>
+<sub>`server/doc-comments.js:931`</sub>
 
 ### `routeParameters(route)`
 
@@ -214,7 +214,7 @@ The names of the path parameters in an endpoint's path (`:id` in
 
 **Returns** `string[]`
 
-<sub>`server/doc-comments.js:956`</sub>
+<sub>`server/doc-comments.js:964`</sub>
 
 ### `checkEndpoint(endpoint)`
 
@@ -227,7 +227,7 @@ description, and it says what it sends back.
 
 **Returns** `Array<{line: number, message: string, severity: string}>`
 
-<sub>`server/doc-comments.js:965`</sub>
+<sub>`server/doc-comments.js:973`</sub>
 
 ## Inside the module
 
@@ -292,20 +292,20 @@ strings, comments, or regular expressions).
 
 **Returns** `string[]`: The trimmed parts, without empty ones.
 
-<sub>`server/doc-comments.js:151`</sub>
+<sub>`server/doc-comments.js:158`</sub>
 
 ### `DECLARATIONS`
 
 Patterns for the declarations the reader recognises, by where they are.
 Each one gives the kind, the name, and where the parameter list starts.
 
-<sub>`server/doc-comments.js:593`</sub>
+<sub>`server/doc-comments.js:601`</sub>
 
 ### `STATEMENT_WORDS`
 
 Words that start a statement, so a class-body line starting with one isn't a method.
 
-<sub>`server/doc-comments.js:617`</sub>
+<sub>`server/doc-comments.js:625`</sub>
 
 ### `readParameters(source, open)`
 
@@ -318,7 +318,7 @@ Reads the parameter list that starts at an index.
 
 **Returns** `{names: Array<string\|null>, arrow: boolean, end: number}\|null`: The names, whether `=>` follows the list, and the index after it; null if the list doesn't close.
 
-<sub>`server/doc-comments.js:628`</sub>
+<sub>`server/doc-comments.js:636`</sub>
 
 ### `readDeclaration(source, start, context)`
 
@@ -332,4 +332,4 @@ Recognises a declaration at the start of a line.
 
 **Returns** `object\|null`: `{ kind, name, params, exported, isStatic, owner }`, plus `ownerKind` (`class` or `object`) and `accessor` (`get`, `set`, or null) for the members of a class or object; null if the line doesn't start a declaration.
 
-<sub>`server/doc-comments.js:648`</sub>
+<sub>`server/doc-comments.js:656`</sub>

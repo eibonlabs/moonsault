@@ -117,8 +117,8 @@ const onWelcome = (event) => {
         return;
     }
     pendingWelcome = null;
-    // the first desktop to welcome the app is the one it talks to
-    if ((hostOrigin && event.origin !== hostOrigin) || !allowedDesktop(event.origin)) {
+    // the first desktop to welcome the app is the one it talks to (reject opaque 'null' origins)
+    if (!event.origin || event.origin === 'null' || (hostOrigin && event.origin !== hostOrigin) || !allowedDesktop(event.origin)) {
         return;
     }
     hostOrigin = event.origin;
@@ -366,7 +366,13 @@ const desktop = {
                 reject(new Error(`No answer to "${topic}" in ${timeout} ms.`));
             }, timeout);
             pending.set(id, { resolve, reject, timer });
-            sendToHost({ type: 'request', id, topic, data });
+            try {
+                sendToHost({ type: 'request', id, topic, data });
+            } catch (err) {
+                clearTimeout(timer);
+                pending.delete(id);
+                reject(err);
+            }
         });
     },
 
@@ -489,7 +495,13 @@ class MessageHub {
             this.#subscriptions.set(topic, new Set());
         }
         this.#subscriptions.get(topic).add(callback);
-        return () => this.#subscriptions.get(topic)?.delete(callback);
+        return () => {
+            const set = this.#subscriptions.get(topic);
+            set?.delete(callback);
+            if (set && set.size === 0) {
+                this.#subscriptions.delete(topic);
+            }
+        };
     }
 
     /**
@@ -593,6 +605,15 @@ class MessageHub {
             if (!open.has(win)) {
                 this.#apps.delete(win);
                 this.#cancelRequestsFor(win);
+            }
+        }
+        // also cancel pending requests from/to closed windows that never subscribed or handled
+        for (const request of [...this.#requests.values()]) {
+            if (request.from && !open.has(request.from)) {
+                this.#cancelRequestsFor(request.from);
+            }
+            if (request.to && !open.has(request.to)) {
+                this.#cancelRequestsFor(request.to);
             }
         }
     };

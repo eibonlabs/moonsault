@@ -1,5 +1,7 @@
 const html = `
 <h1 data-localize="detailTitle">Todo details</h1>
+<p class="loading" data-localize="loadingMessage" hidden>Loading…</p>
+<p class="alert danger detail-error" role="alert" hidden></p>
 <p class="not-found" data-localize="notFound" hidden>That todo doesn't exist.</p>
 <form class="edit" hidden>
     <p>

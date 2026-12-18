@@ -42,15 +42,15 @@ component's rule wins.
 
 <sub>`src/lib/parser.js:57`</sub>
 
-### `loadScript(scriptPath, type)`
+### `loadScript(scriptPath, [type])`
 
 Creates a script element with the path to the JS library and adds it to
 `<head>`. Does nothing if `<head>` already has a script with that `src`.
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `scriptPath` | `string` | The path of the script to load |
-| `type` | `string` | The type of script to load. module, text/javascript, etc |
+| `scriptPath` | `string` | The path of the script to load. |
+| `type` (optional) | `string` | The type of script to load (`module`, `text/javascript`, etc.). |
 
 <sub>`src/lib/parser.js:82`</sub>
 

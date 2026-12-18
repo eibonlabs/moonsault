@@ -13,11 +13,10 @@ customElements.define(componentName, class extends HTMLElement {
 
     // connect component
     connectedCallback() {
-        if (!buildComponent(html, css, this)) {
-            return;
+        if (buildComponent(html, css, this)) {
+            this.querySelector('.fly-to').addEventListener('click', () => moonsault.getComponent('c-globe')?.flyToSelected());
+            this.querySelector('.clear').addEventListener('click', () => select(null));
         }
-        this.querySelector('.fly-to').addEventListener('click', () => moonsault.getComponent('c-globe')?.flyToSelected());
-        this.querySelector('.clear').addEventListener('click', () => select(null));
         store.addEventListener('tick', this.render);
         store.addEventListener('select', this.render);
         this.render();

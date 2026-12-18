@@ -59,7 +59,7 @@ node create help                    # all the commands
 
 A new app is small: a Home page, an Error page, a header, and a footer. It builds and runs straight away, and there's nothing to delete before you start.
 
-The demo adds example pages (Examples, Desktop with windows, About), components (HelloWorld, Markdown, BindingExample, PropUpdateExample, LookAtCursor, AnimateInView, TestRequest), and backend services (helloWorld, helloWorldWithParams, getContent). It's a good way to see each moonsault feature working. Many pages in this wiki use these examples. To follow them, create an app with the demo.
+The demo adds example pages (Examples, Desktop with windows, Messages, About), components (HelloWorld, Markdown, BindingExample, PropUpdateExample, LookAtCursor, AnimateInView, TestRequest), and backend services (helloWorld, helloWorldWithParams, getContent). It's a good way to see each moonsault feature working. Many pages in this wiki use these examples. To follow them, create an app with the demo.
 
 ## The Desktop
 

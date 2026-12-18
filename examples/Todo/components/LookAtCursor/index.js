@@ -48,14 +48,21 @@ customElements.define(componentName, class extends HTMLElement {
         };
 
         let resetTimers = [];
+        let frameId = null;
         const onEnter = () => {
+            resetTimers.forEach(clearTimeout);
+            resetTimers = [];
             thisComponent.classList.remove('mouseleave');
         };
         const onMove = (e) => {
             const xy = [e.clientX, e.clientY];
             const position = xy.concat([thisComponent]);
 
-            window.requestAnimationFrame(function () {
+            if (frameId !== null) {
+                window.cancelAnimationFrame(frameId);
+            }
+            frameId = window.requestAnimationFrame(() => {
+                frameId = null;
                 transformElement(thisComponent, position);
             });
         };
@@ -79,6 +86,10 @@ customElements.define(componentName, class extends HTMLElement {
             parentContainer.removeEventListener('mouseenter', onEnter);
             parentContainer.removeEventListener('mousemove', onMove);
             parentContainer.removeEventListener('mouseleave', onLeave);
+            if (frameId !== null) {
+                window.cancelAnimationFrame(frameId);
+                frameId = null;
+            }
             resetTimers.forEach(clearTimeout);
             resetTimers = [];
         };

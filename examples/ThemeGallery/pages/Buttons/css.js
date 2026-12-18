@@ -86,6 +86,12 @@ p-buttons .busy-demo[aria-busy="true"] svg {
     animation: p-buttons-spin 0.8s linear infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    p-buttons .busy-demo[aria-busy="true"] svg {
+        animation: none;
+    }
+}
+
 @keyframes p-buttons-spin {
     to {
         transform: rotate(360deg);

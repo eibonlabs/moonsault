@@ -14,7 +14,7 @@ The library every app imports (`src/lib`). It runs in the browser; `moonsault.js
 - [src/lib/message-protocol.js](src-lib-message-protocol.js.md): The messages that apps in windows and the desktop send each other with `postMessage` (see messages.js).
 - [src/lib/messages.js](src-lib-messages.js.md): Messages between apps shown in a desktop's windows, and between those apps and the desktop.
 - [src/lib/parser.js](src-lib-parser.js.md): Puts components on the page: their HTML (localized) and their CSS (as constructable stylesheets, added once for each kind of component, so they work under a strict Content Security Policy), and loads scripts.
-- [src/lib/router.js](src-lib-router.js.md): Hash based router.
+- [src/lib/router.js](src-lib-router.js.md): Hash-based router.
 - [src/lib/site-bar.js](src-lib-site-bar.js.md): `<m-site-bar>`: the bar across the top of moonsault's own pages on the development server (moonsault create, the list of apps, the wiki, and the API explorer).
 - [src/lib/theme.js](src-lib-theme.js.md): The site's theme and its light and dark mode, for every app.
 - [src/lib/utils.js](src-lib-utils.js.md): Small helpers shared by the framework: where an app's folder is, worked out from the address of the moonsault library.
@@ -56,6 +56,8 @@ moonsault create: the command line (`node create`), its menu, and the services b
 - [create/create/accessibility.js](create-create-accessibility.js.md): Accessibility testing for moonsault create's Validation tab.
 - [create/create/previews.js](create-create-previews.js.md): The small previews in moonsault create's lists: each theme in its own colours, and each page and component of the chosen app.
 - [create/create/app-frame.js](create-create-app-frame.js.md): Opens apps in frames for moonsault create: the accessibility test (`accessibility.js`) and the previews beside components and pages (`previews.js`).
+- [create/create/inspect.js](create-create-inspect.js.md): Runs app previews (`previews.js`) and accessibility tests (`accessibility.js`) on the site origin (`PORT`), reporting results back to moonsault create on `CREATE_PORT` via origin-checked `postMessage`.
+- [create/create/preview.js](create-create-preview.js.md): Hosts an app inside `#app` on the site origin (`PORT`) for moonsault create's Preview tab, relaying Back, Forward, Reload, and navigation state back to `CREATE_PORT` via origin-checked `postMessage`.
 - [create/create/theme-editor.js](create-create-theme-editor.js.md): The live theme editor in moonsault create (`/create`): lets users inspect any theme in light and dark mode, tweak `--m-*` custom properties with live preview and contrast checking, save changes to user-created themes, or save any edited palette as a new theme (built-in themes cannot be overwritten).
 - [create/create/api/services/apps.js](create-create-api-services-apps.js.md): moonsault create's routes for apps: list them, create one, delete one, make one the default, update a desktop app, and start and stop their backend services.
 - [create/create/api/services/check-themes.js](create-create-api-services-check-themes.js.md): Checks the site's themes (`src/assets/themes/`) against the rules on the Making a Theme wiki page, without running them: the list in `themes.js`, the imports in `themes.css`, and each theme's CSS file.

@@ -20,12 +20,19 @@ customElements.define(componentName, class extends HTMLElement {
      * @returns {Promise<void>}
      */
     async refresh() {
-        const todos = await todoStore.list();
-        const done = todos.filter((todo) => todo.done).length;
-        // remaining is set before total, because the total callback reads it
-        this.#model.done = done;
-        this.#model.remaining = todos.length - done;
-        this.#model.total = todos.length;
+        try {
+            const todos = await todoStore.list();
+            if (!this.isConnected) {
+                return;
+            }
+            const done = todos.filter((todo) => todo.done).length;
+            // remaining is set before total, because the total callback reads it
+            this.#model.done = done;
+            this.#model.remaining = todos.length - done;
+            this.#model.total = todos.length;
+        } catch (err) {
+            console.error(err);
+        }
     }
 
     // connect component

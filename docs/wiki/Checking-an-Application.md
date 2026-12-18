@@ -53,7 +53,7 @@ It looks for:
 | --- | --- |
 | `contrast` | Text that's hard to read, in light or in dark mode: less than 4.5:1 with what's behind it, or 3:1 for large text. It measures the colours on the screen, in the theme that's chosen now. |
 | `field-label`, `field-placeholder` | Form fields without a label, or with only a placeholder (a warning). |
-| `control-name`, `image-alt`, `frame-title`, `dialog-name` | Buttons, links, images, frames, and open dialogs that a screen reader can't name. |
+| `control-name`, `image-alt`, `frame-title`, `dialog-name` (a warning) | Buttons, links, images, frames, and open dialogs that a screen reader can't name. |
 | `click-only` (a warning), `nested-control`, `hidden-focus`, `tab-order` (a warning) | Things the keyboard can't get to, controls inside controls, focus on something hidden from screen readers, and a `tabindex` above 0. |
 | `aria-role`, `aria-attribute`, `aria-reference` | Roles and `aria-` attributes that don't exist, and `aria-labelledby` or `aria-describedby` with an id that isn't on the page. |
 | `heading-empty`, `list-items`, `table-headers`, `video-captions` (warnings) | Empty headings, lists with something other than `<li>` in them, tables without `<th>`, and videos without captions. |

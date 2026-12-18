@@ -13,20 +13,19 @@ customElements.define(componentName, class extends HTMLElement {
 
     // connect component
     connectedCallback() {
-        if (!buildComponent(html, css, this)) {
-            return;
+        if (buildComponent(html, css, this)) {
+            this.list = this.querySelector('.event-rows');
+            this.filter = this.querySelector('.event-filter');
+            this.filter.setAttribute('aria-label', text('eventFilterLabel'));
+            this.filter.addEventListener('change', this.renderAll);
+            this.querySelector('.event-clear').addEventListener('click', clearEvents);
+            this.list.addEventListener('click', (event) => {
+                const row = event.target.closest('[data-track]');
+                if (row) {
+                    select(row.dataset.track);
+                }
+            });
         }
-        this.list = this.querySelector('.event-rows');
-        this.filter = this.querySelector('.event-filter');
-        this.filter.setAttribute('aria-label', text('eventFilterLabel'));
-        this.filter.addEventListener('change', this.renderAll);
-        this.querySelector('.event-clear').addEventListener('click', clearEvents);
-        this.list.addEventListener('click', (event) => {
-            const row = event.target.closest('[data-track]');
-            if (row) {
-                select(row.dataset.track);
-            }
-        });
         store.addEventListener('event', this.onEvent);
         this.renderAll();
     }

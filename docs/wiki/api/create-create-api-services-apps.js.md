@@ -16,5 +16,6 @@ application instance.
 | `app` | `object` | The server's app (server/http-app.js). |
 | `options` | `object` |  |
 | `options.services` | `object` | Runs the apps' backend services (server/app-services.js). |
+| `options.siteDir` (optional) | `string` | Served site directory (`public/` or `src/`), for readiness checks. |
 
-<sub>`create/create/api/services/apps.js:37`</sub>
+<sub>`create/create/api/services/apps.js:38`</sub>

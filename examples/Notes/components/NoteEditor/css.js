@@ -91,9 +91,11 @@ c-note-editor .note-editor-body {
     line-height: 1.55;
 }
 
-c-note-editor .note-editor-title:focus,
-c-note-editor .note-editor-body:focus {
-    outline: none;
+c-note-editor .note-editor-title:focus-visible,
+c-note-editor .note-editor-body:focus-visible {
+    outline: 2px solid var(--m-focus);
+    outline-offset: 2px;
+    border-radius: var(--m-radius-sm);
 }
 
 c-note-editor .note-editor-meta {

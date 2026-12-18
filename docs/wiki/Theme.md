@@ -148,7 +148,8 @@ Lay out the buttons in the component's CSS (`display: flex; justify-content: fle
 | `--m-text`, `--m-text-muted`, `--m-text-faint` | Text, secondary text, hints. |
 | `--m-accent`, `--m-accent-hover`, `--m-accent-soft`, `--m-on-accent` | The accent (links, the main button, selection); a pale fill of it; text on it. |
 | `--m-teal`, `--m-violet` (and `-soft`) | Second colours, e.g. tags and charts. |
-| `--m-danger`, `--m-success`, `--m-warning` (and `-soft`) | States: errors, success, warnings. |
+| `--m-danger`, `--m-danger-soft`, `--m-on-danger` | Errors, danger fills, and text on `--m-danger`. |
+| `--m-success`, `--m-warning` (and `-soft`) | States: success and warnings. |
 | `--m-focus`, `--m-selection` | The focus outline, selected text. |
 | `--m-selected-background`, `--m-selected-shadow` | Something selected or current, like a list's selected row or the taskbar's active window: a soft fill of the accent (`background`), pressed into its background by a faint outline and an inner shadow (`box-shadow`). |
 | `--m-gradient-bar`, `--m-gradient-raised`, `--m-gradient-accent`, `--m-gradient-accent-hover` | Header and toolbar backgrounds; raised buttons; the main button. |

@@ -126,7 +126,7 @@ Changes the title of this app's window.
 
 **Returns** `Promise<boolean>`: False if the app isn't in a desktop.
 
-<sub>`src/lib/messages.js:379`</sub>
+<sub>`src/lib/messages.js:385`</sub>
 
 #### `open(app)`
 
@@ -138,7 +138,7 @@ Asks the desktop to open an app (or bring its window to the front).
 
 **Returns** `Promise<boolean>`: False if the app isn't in a desktop.
 
-<sub>`src/lib/messages.js:389`</sub>
+<sub>`src/lib/messages.js:395`</sub>
 
 #### `close()`
 
@@ -146,14 +146,14 @@ Closes this app's window.
 
 **Returns** `Promise<boolean>`: False if the app isn't in a desktop.
 
-<sub>`src/lib/messages.js:398`</sub>
+<sub>`src/lib/messages.js:404`</sub>
 
 ### class `MessageHub`
 
 Passes messages between the apps in a desktop's windows (iframes opened
 with `desktop.open({ url })`), and lets the desktop take part too.
 
-<sub>`src/lib/messages.js:416`</sub>
+<sub>`src/lib/messages.js:422`</sub>
 
 #### `constructor(desktopElement, [options])`
 
@@ -166,19 +166,19 @@ options: call `start()` to begin passing messages.
 | `options` (optional) | `object` |  |
 | `options.openApp` (optional) | `function(string, HTMLElement)` | Opens an app by name when an app asks with `desktop.open(name)`. Gets the name and the asking window. |
 
-<sub>`src/lib/messages.js:438`</sub>
+<sub>`src/lib/messages.js:444`</sub>
 
 #### `start()`
 
 Starts passing messages.
 
-<sub>`src/lib/messages.js:444`</sub>
+<sub>`src/lib/messages.js:450`</sub>
 
 #### `stop()`
 
 Stops passing messages.
 
-<sub>`src/lib/messages.js:455`</sub>
+<sub>`src/lib/messages.js:461`</sub>
 
 #### `publish(topic, [data])`
 
@@ -192,7 +192,7 @@ desktop's own subscribers (`subscribe`).
 
 **Throws** `TypeError`: If the topic isn't valid.
 
-<sub>`src/lib/messages.js:473`</sub>
+<sub>`src/lib/messages.js:479`</sub>
 
 #### `subscribe(topic, callback)`
 
@@ -207,7 +207,7 @@ Calls back with the data of every message on a topic from the apps.
 
 **Throws** `TypeError`: If the topic isn't a valid topic or pattern.
 
-<sub>`src/lib/messages.js:486`</sub>
+<sub>`src/lib/messages.js:492`</sub>
 
 #### `handle(topic, handler)`
 
@@ -222,7 +222,7 @@ Answers requests on a topic from the apps, when no app answers it.
 
 **Throws** `TypeError`: If the topic isn't valid.
 
-<sub>`src/lib/messages.js:503`</sub>
+<sub>`src/lib/messages.js:515`</sub>
 
 ## Inside the module
 
@@ -388,10 +388,10 @@ Throws an explanatory error if a topic isn't valid.
 
 Longest window title an app can set.
 
-<sub>`src/lib/messages.js:407`</sub>
+<sub>`src/lib/messages.js:413`</sub>
 
 ### `HUB_REQUEST_TIMEOUT`
 
 How long the desktop keeps track of a request it passed on (ms).
 
-<sub>`src/lib/messages.js:410`</sub>
+<sub>`src/lib/messages.js:416`</sub>

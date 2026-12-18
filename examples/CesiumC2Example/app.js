@@ -13,5 +13,5 @@ setupApp({
     defaultRoute: defaultRoute,
     errorRoute: errorRoute,
     // pages are shown in the element with id="page"; the operations page fills it
-    layout: `<div id="page"></div>`
+    layout: `<main id="page"></main>`
 });

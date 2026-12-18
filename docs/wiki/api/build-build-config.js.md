@@ -17,4 +17,4 @@ Build configuration constants used throughout the build scripts.
 | `APPS_SRC` | `string` | Path to the source apps directory. |
 | `APPS_PUBLIC` | `string` | Path to the public apps output directory. |
 
-<sub>`build/build-config.js:8`</sub>
+<sub>`build/build-config.js:10`</sub>

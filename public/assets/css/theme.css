@@ -140,7 +140,7 @@
         --m-accent: #40a0f2;
         --m-accent-hover: #62b4ff;
         --m-accent-soft: rgba(64, 160, 242, 0.16);
-        --m-on-accent: #ffffff;
+        --m-on-accent: #050b14;
         --m-teal: #2bb3ae;
         --m-teal-soft: rgba(43, 179, 174, 0.15);
         --m-violet: #b978ee;
@@ -158,8 +158,8 @@
         --m-selection: rgba(64, 160, 242, 0.35);
 
         --m-gradient-raised: linear-gradient(180deg, #132234 0%, #0f1c2c 100%);
-        --m-gradient-accent: linear-gradient(180deg, #1777cc 0%, #0b5eae 100%);
-        --m-gradient-accent-hover: linear-gradient(180deg, #1d82dc 0%, #0e68bf 100%);
+        --m-gradient-accent: linear-gradient(180deg, #4da8f5 0%, #3191e6 100%);
+        --m-gradient-accent-hover: linear-gradient(180deg, #62b4ff 0%, #40a0f2 100%);
         --m-gradient-bar: linear-gradient(180deg, #112033 0%, #0c1827 100%);
 
         --m-backdrop:
@@ -193,7 +193,7 @@
             --m-accent: #40a0f2;
             --m-accent-hover: #62b4ff;
             --m-accent-soft: rgba(64, 160, 242, 0.16);
-            --m-on-accent: #ffffff;
+            --m-on-accent: #050b14;
             --m-teal: #2bb3ae;
             --m-teal-soft: rgba(43, 179, 174, 0.15);
             --m-violet: #b978ee;
@@ -211,8 +211,8 @@
             --m-selection: rgba(64, 160, 242, 0.35);
 
             --m-gradient-raised: linear-gradient(180deg, #132234 0%, #0f1c2c 100%);
-            --m-gradient-accent: linear-gradient(180deg, #1777cc 0%, #0b5eae 100%);
-            --m-gradient-accent-hover: linear-gradient(180deg, #1d82dc 0%, #0e68bf 100%);
+            --m-gradient-accent: linear-gradient(180deg, #4da8f5 0%, #3191e6 100%);
+            --m-gradient-accent-hover: linear-gradient(180deg, #62b4ff 0%, #40a0f2 100%);
             --m-gradient-bar: linear-gradient(180deg, #112033 0%, #0c1827 100%);
 
             --m-backdrop:

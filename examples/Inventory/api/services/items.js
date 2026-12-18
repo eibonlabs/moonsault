@@ -20,6 +20,7 @@
  * @property {integer} id - Its number, given by the server.
  * @property {integer} itemId - The item it changed.
  * @property {integer} change - How much the quantity changed (negative for less).
+ * @property {integer} quantityAfter - The item's quantity after this movement.
  * @property {string} reason - initial, received, returned, issued, damaged, or count.
  * @property {string} note - A note about it (up to 120 characters).
  * @property {string} at - When it was recorded (an ISO 8601 date and time).
@@ -263,7 +264,7 @@ const start = (app, appName, { dataDir }) => {
      * @body {item} The item, without its id.
      * @response 201 {item} The new item.
      * @response 400 {object} Fields that aren't valid, or the SKU is taken: { message, problems }, with a problem for each field.
-     * @response 500 {object} The item was added, but couldn't be saved to the data file: { message }.
+     * @response 500 {object} The item couldn't be saved to the data file (no changes were kept): { message }.
      * @response 503 {object} The data file couldn't be read at start, so changes are turned off: { message }.
      */
     app.post(base, async (request, response) => {
@@ -323,7 +324,7 @@ const start = (app, appName, { dataDir }) => {
      * @response 200 {item} The changed item.
      * @response 400 {object} Fields that aren't valid, the SKU is taken, or a quantity was sent (it changes only with a movement): { message, problems }.
      * @response 404 {object} No item has this id: { message }.
-     * @response 500 {object} The change was made, but couldn't be saved to the data file: { message }.
+     * @response 500 {object} The change couldn't be saved to the data file (no changes were kept): { message }.
      * @response 503 {object} The data file couldn't be read at start, so changes are turned off: { message }.
      */
     app.put(`${base}/:id`, async (request, response) => {
@@ -352,7 +353,7 @@ const start = (app, appName, { dataDir }) => {
      * @path {integer} id - The item's id.
      * @response 204 Deleted; nothing is sent back.
      * @response 404 {object} No item has this id: { message }.
-     * @response 500 {object} The item was deleted, but that couldn't be saved to the data file: { message }.
+     * @response 500 {object} The deletion couldn't be saved to the data file (no changes were kept): { message }.
      * @response 503 {object} The data file couldn't be read at start, so changes are turned off: { message }.
      */
     app.delete(`${base}/:id`, async (request, response) => {
@@ -393,7 +394,7 @@ const start = (app, appName, { dataDir }) => {
      * @response 201 {object} { item, movement }: the changed item, and the movement (null when a count matched the quantity).
      * @response 400 {object} The movement isn't valid, or there isn't enough in stock: { message, problems }.
      * @response 404 {object} No item has this id: { message }.
-     * @response 500 {object} The movement was recorded, but couldn't be saved to the data file: { message }.
+     * @response 500 {object} The movement couldn't be saved to the data file (no changes were kept): { message }.
      * @response 503 {object} The data file couldn't be read at start, so changes are turned off: { message }.
      */
     app.post(`${base}/:id/movements`, async (request, response) => {

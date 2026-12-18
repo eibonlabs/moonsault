@@ -2,11 +2,9 @@
 
 [API reference](Home.md) › Framework
 
-Hash based router.
-
-Routes look like `#/about`. URL parameters go after the route, inside the
-hash: `#/detail?id=3`. The page for the current route is shown in the
-element with id="page".
+Hash-based router. Routes look like `#/about`. URL parameters go
+after the route, inside the hash: `#/detail?id=3`. The page for the current
+route is shown in the element with `id="page"`.
 
 ## Exports
 
@@ -21,7 +19,7 @@ longest duration plus delay among them, or 0 if it has no animation.
 
 **Returns** `number`: The time in ms.
 
-<sub>`src/lib/router.js:22`</sub>
+<sub>`src/lib/router.js:21`</sub>
 
 ### `buildQueryString(params)`
 
@@ -35,7 +33,7 @@ there are no parameters.
 
 **Returns** `string`
 
-<sub>`src/lib/router.js:147`</sub>
+<sub>`src/lib/router.js:148`</sub>
 
 ### `parseQueryString(queryString)`
 
@@ -50,7 +48,7 @@ a name without `=` gets an empty value.
 
 **Returns** `object`: The parameters: name and value (always a string).
 
-<sub>`src/lib/router.js:163`</sub>
+<sub>`src/lib/router.js:164`</sub>
 
 ### `navigate(route, [params], [options])`
 
@@ -71,14 +69,14 @@ step: for a search that follows typing, for example.
 | `options` (optional) | `object` |  |
 | `options.replace` (optional) | `boolean` | Changes the current history entry instead of adding one. Default: `false`. |
 
-<sub>`src/lib/router.js:212`</sub>
+<sub>`src/lib/router.js:213`</sub>
 
 ### `setParamsFromUrl()`
 
 Reads the parameters from the URL into `moonsault.params`.
 Parameters are the part of the hash after `?`, e.g. `#/detail?id=3`.
 
-<sub>`src/lib/router.js:226`</sub>
+<sub>`src/lib/router.js:227`</sub>
 
 ### `getRouteFromURL()`
 
@@ -86,14 +84,14 @@ Reads the route from the page's address.
 
 **Returns** `string`: The route in the URL, e.g. `#/about`, or '' if there is none.
 
-<sub>`src/lib/router.js:237`</sub>
+<sub>`src/lib/router.js:238`</sub>
 
 ### `startRouter()`
 
 Shows the page for the current URL, and the page for each new route when
 the URL's hash changes. Called once by `setupApp`.
 
-<sub>`src/lib/router.js:287`</sub>
+<sub>`src/lib/router.js:288`</sub>
 
 ## Inside the module
 
@@ -101,13 +99,13 @@ the URL's hash changes. Called once by `setupApp`.
 
 Longest a page transition may take before the page is swapped anyway (ms).
 
-<sub>`src/lib/router.js:10`</sub>
+<sub>`src/lib/router.js:9`</sub>
 
 ### `cancelPendingSwap`
 
 Cancels a page swap that is waiting for the "out" transition to end.
 
-<sub>`src/lib/router.js:13`</sub>
+<sub>`src/lib/router.js:12`</sub>
 
 ### `showPage(pageElement, page, route)`
 
@@ -119,14 +117,14 @@ Replaces the current page with a new one.
 | `page` | `string` | Tag name of the page component. |
 | `route` | `string` | The route being shown. |
 
-<sub>`src/lib/router.js:40`</sub>
+<sub>`src/lib/router.js:39`</sub>
 
 ### `callHashChangeMethods()`
 
 Calls the method named in the data-on-hash-change attribute of every
 component on the page. Used when only the URL parameters change.
 
-<sub>`src/lib/router.js:52`</sub>
+<sub>`src/lib/router.js:51`</sub>
 
 ### `setPage(page, route)`
 
@@ -148,7 +146,7 @@ new page is shown straight away.
 | `page` | `string` | Tag name of the page component. |
 | `route` | `string` | The route being shown. |
 
-<sub>`src/lib/router.js:80`</sub>
+<sub>`src/lib/router.js:79`</sub>
 
 ### `safeDecode(value)`
 
@@ -160,7 +158,7 @@ Decodes a URL component, leaving it as it is if it isn't valid encoding.
 
 **Returns** `string`
 
-<sub>`src/lib/router.js:188`</sub>
+<sub>`src/lib/router.js:189`</sub>
 
 ### `getDefaultRoute()`
 
@@ -168,11 +166,11 @@ Gives the route to show when the address has none.
 
 **Returns** `string`: The route to show when the URL has none: `defaultRoute` from routes.js, or else the first route that isn't the error route.
 
-<sub>`src/lib/router.js:253`</sub>
+<sub>`src/lib/router.js:254`</sub>
 
 ### `resolveRoute()`
 
 Shows the page for the route in the URL: the default route when there's
 none (replacing the URL), or the error route's page for an unknown route.
 
-<sub>`src/lib/router.js:260`</sub>
+<sub>`src/lib/router.js:261`</sub>

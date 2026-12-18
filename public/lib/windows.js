@@ -104,10 +104,10 @@ const CSS = `
     overflow: hidden;
     isolation: isolate;
 }
-:where(m-desktop.m-desktop-busy) iframe {
+:where(m-desktop.m-desktop-busy iframe) {
     pointer-events: none;
 }
-:where(m-desktop) > .m-desktop-snap-preview {
+:where(m-desktop > .m-desktop-snap-preview) {
     position: absolute;
     z-index: 100000;
     pointer-events: none;
@@ -162,7 +162,7 @@ const CSS = `
         --m-window-transition-duration: 0s;
     }
 }
-:where(m-window) > .m-window-titlebar {
+:where(m-window > .m-window-titlebar) {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -175,20 +175,20 @@ const CSS = `
     user-select: none;
     touch-action: none;
 }
-:where(m-window.m-window-active) > .m-window-titlebar {
+:where(m-window.m-window-active > .m-window-titlebar) {
     background: var(--m-window-active-titlebar-background);
     color: var(--m-window-active-titlebar-color);
 }
-:where(m-window) > .m-window-titlebar:focus-visible {
+:where(m-window > .m-window-titlebar:focus-visible) {
     outline: 2px solid var(--m-focus, #4fb2ff);
     outline-offset: -2px;
 }
-:where(m-window) .m-window-icon {
+:where(m-window .m-window-icon) {
     width: 16px;
     height: 16px;
     flex: none;
 }
-:where(m-window) .m-window-title {
+:where(m-window .m-window-title) {
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -198,11 +198,11 @@ const CSS = `
     font-weight: 600;
     letter-spacing: 0.01em;
 }
-:where(m-window) .m-window-controls {
+:where(m-window .m-window-controls) {
     display: flex;
     gap: 2px;
 }
-:where(m-window) .m-window-controls button {
+:where(m-window .m-window-controls button) {
     position: relative;
     display: block;
     width: 28px;
@@ -218,86 +218,85 @@ const CSS = `
     cursor: pointer;
     transform: none;
 }
-:where(m-window) .m-window-controls button:hover,
-:where(m-window) .m-window-controls button:focus-visible {
+:where(m-window .m-window-controls button:hover, m-window .m-window-controls button:focus-visible) {
     background: var(--m-hover, rgba(160, 200, 255, 0.08));
     color: var(--m-text, #e5edf7);
 }
-:where(m-window) .m-window-controls .m-window-close:hover {
-    background: var(--m-danger, #f0596d);
-    color: var(--m-on-danger, #ffffff);
+:where(m-window .m-window-controls .m-window-close:hover) {
+    background: var(--m-danger, #f15f72);
+    color: var(--m-on-danger, #050b14);
 }
-:where(m-window) .m-window-controls button::before,
-:where(m-window) .m-window-controls button::after {
+:where(m-window .m-window-controls button)::before,
+:where(m-window .m-window-controls button)::after {
     content: "";
     position: absolute;
     left: 50%;
     top: 50%;
     box-sizing: border-box;
 }
-:where(m-window) .m-window-minimize::before {
+:where(m-window .m-window-minimize)::before {
     width: 10px;
     height: 0;
     border-top: 1.5px solid currentColor;
     transform: translate(-50%, 3px);
 }
-:where(m-window) .m-window-maximize::before {
+:where(m-window .m-window-maximize)::before {
     width: 10px;
     height: 10px;
     border: 1.5px solid currentColor;
     transform: translate(-50%, -50%);
 }
-:where(m-window.m-window-maximized) .m-window-maximize::before {
+:where(m-window.m-window-maximized .m-window-maximize)::before {
     width: 8px;
     height: 8px;
     transform: translate(-30%, -70%);
 }
-:where(m-window.m-window-maximized) .m-window-maximize::after {
+:where(m-window.m-window-maximized .m-window-maximize)::after {
     width: 8px;
     height: 8px;
     border: 1.5px solid currentColor;
     background: var(--m-surface-raised, #0f1c2c);
     transform: translate(-70%, -30%);
 }
-:where(m-window) .m-window-close::before,
-:where(m-window) .m-window-close::after {
+:where(m-window .m-window-close)::before,
+:where(m-window .m-window-close)::after {
     width: 12px;
     height: 0;
     border-top: 1.5px solid currentColor;
     transform: translate(-50%, -50%) rotate(45deg);
 }
-:where(m-window) .m-window-close::after {
+:where(m-window .m-window-close)::after {
     transform: translate(-50%, -50%) rotate(-45deg);
 }
-:where(m-window) > .m-window-content {
+:where(m-window > .m-window-content) {
     position: relative;
     flex: 1;
     min-height: 0;
     overflow: auto;
 }
-:where(m-window) > .m-window-content > iframe {
+:where(m-window > .m-window-content > iframe) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     border: 0;
 }
-:where(m-window) > .m-window-resize {
+:where(m-window > .m-window-resize) {
     position: absolute;
     z-index: 1;
     touch-action: none;
 }
-:where(m-window.m-window-maximized, m-window.m-window-fixed) > .m-window-resize {
+:where(m-window.m-window-maximized > .m-window-resize, m-window.m-window-fixed > .m-window-resize) {
     display: none;
 }
-:where(m-window) > .m-window-resize[data-edge="n"] { top: -3px; left: 6px; right: 6px; height: 6px; cursor: ns-resize; }
-:where(m-window) > .m-window-resize[data-edge="s"] { bottom: -3px; left: 6px; right: 6px; height: 6px; cursor: ns-resize; }
-:where(m-window) > .m-window-resize[data-edge="e"] { right: -3px; top: 6px; bottom: 6px; width: 6px; cursor: ew-resize; }
-:where(m-window) > .m-window-resize[data-edge="w"] { left: -3px; top: 6px; bottom: 6px; width: 6px; cursor: ew-resize; }
-:where(m-window) > .m-window-resize[data-edge="ne"] { top: -3px; right: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
-:where(m-window) > .m-window-resize[data-edge="sw"] { bottom: -3px; left: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
-:where(m-window) > .m-window-resize[data-edge="nw"] { top: -3px; left: -3px; width: 12px; height: 12px; cursor: nwse-resize; }
-:where(m-window) > .m-window-resize[data-edge="se"] { bottom: -3px; right: -3px; width: 12px; height: 12px; cursor: nwse-resize; }
+:where(m-window > .m-window-resize[data-edge="n"]) { top: -3px; left: 6px; right: 6px; height: 6px; cursor: ns-resize; }
+:where(m-window > .m-window-resize[data-edge="s"]) { bottom: -3px; left: 6px; right: 6px; height: 6px; cursor: ns-resize; }
+:where(m-window > .m-window-resize[data-edge="e"]) { right: -3px; top: 6px; bottom: 6px; width: 6px; cursor: ew-resize; }
+:where(m-window > .m-window-resize[data-edge="w"]) { left: -3px; top: 6px; bottom: 6px; width: 6px; cursor: ew-resize; }
+:where(m-window > .m-window-resize[data-edge="ne"]) { top: -3px; right: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
+:where(m-window > .m-window-resize[data-edge="sw"]) { bottom: -3px; left: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
+:where(m-window > .m-window-resize[data-edge="nw"]) { top: -3px; left: -3px; width: 12px; height: 12px; cursor: nwse-resize; }
+:where(m-window > .m-window-resize[data-edge="se"]) { bottom: -3px; right: -3px; width: 12px; height: 12px; cursor: nwse-resize; }
 :where(m-taskbar) {
     /* from the site's theme (assets/css/theme.css), with fallbacks for a page without it */
     --m-taskbar-background: var(--m-gradient-bar, #0c1827);
@@ -318,14 +317,14 @@ const CSS = `
     background: var(--m-taskbar-background);
     color: var(--m-taskbar-color);
 }
-:where(m-taskbar) > .m-taskbar-windows {
+:where(m-taskbar > .m-taskbar-windows) {
     display: flex;
     flex: 1;
     gap: 4px;
     min-width: 0;
     overflow-x: auto;
 }
-:where(m-taskbar) .m-taskbar-window {
+:where(m-taskbar .m-taskbar-window) {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -344,23 +343,23 @@ const CSS = `
     font-weight: 500;
     cursor: pointer;
 }
-:where(m-taskbar) .m-taskbar-window:hover {
+:where(m-taskbar .m-taskbar-window:hover) {
     background: var(--m-taskbar-menu-hover);
     color: var(--m-text, #e5edf7);
 }
-:where(m-taskbar) .m-taskbar-window[aria-pressed="true"] {
+:where(m-taskbar .m-taskbar-window[aria-pressed="true"]) {
     background: var(--m-taskbar-active-background);
     box-shadow: var(--m-taskbar-active-shadow);
     color: var(--m-text, #e5edf7);
 }
-:where(m-taskbar) .m-taskbar-window.m-taskbar-minimized {
+:where(m-taskbar .m-taskbar-window.m-taskbar-minimized) {
     opacity: 0.65;
 }
-:where(m-taskbar) .m-taskbar-window img {
+:where(m-taskbar .m-taskbar-window img) {
     width: 16px;
     height: 16px;
 }
-:where(m-taskbar) .m-taskbar-window span {
+:where(m-taskbar .m-taskbar-window span) {
     /* centred on its capital letters, whatever the font (the padding keeps
        the letters that hang below the line from being cut off), and half a
        pixel lower: browsers round text up to whole pixels, so without it
@@ -373,14 +372,14 @@ const CSS = `
     white-space: nowrap;
     text-overflow: ellipsis;
 }
-:where(m-taskbar) > .m-taskbar-arrange {
+:where(m-taskbar > .m-taskbar-arrange) {
     position: relative;
     display: flex;
 }
-:where(m-taskbar) > .m-taskbar-arrange[hidden] {
+:where(m-taskbar > .m-taskbar-arrange[hidden]) {
     display: none;
 }
-:where(m-taskbar) .m-taskbar-arrange-button {
+:where(m-taskbar .m-taskbar-arrange-button) {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -396,17 +395,16 @@ const CSS = `
     color: inherit;
     cursor: pointer;
 }
-:where(m-taskbar) .m-taskbar-arrange-button:hover,
-:where(m-taskbar) .m-taskbar-arrange-button[aria-expanded="true"] {
+:where(m-taskbar .m-taskbar-arrange-button:hover, m-taskbar .m-taskbar-arrange-button[aria-expanded="true"]) {
     background: var(--m-taskbar-menu-hover);
     color: var(--m-text, #e5edf7);
 }
-:where(m-taskbar) .m-taskbar-arrange svg {
+:where(m-taskbar .m-taskbar-arrange svg) {
     width: 18px;
     height: 18px;
     flex: none;
 }
-:where(m-taskbar) .m-taskbar-arrange-menu {
+:where(m-taskbar .m-taskbar-arrange-menu) {
     position: absolute;
     bottom: calc(100% + 6px);
     left: 0;
@@ -420,14 +418,14 @@ const CSS = `
     border-radius: var(--m-radius-lg, 10px);
     box-shadow: var(--m-shadow-lg, 0 18px 48px rgba(0, 0, 0, 0.6));
 }
-:where(m-taskbar) .m-taskbar-arrange-menu.m-taskbar-arrange-menu-down {
+:where(m-taskbar .m-taskbar-arrange-menu.m-taskbar-arrange-menu-down) {
     bottom: auto;
     top: calc(100% + 6px);
 }
-:where(m-taskbar) .m-taskbar-arrange-menu[hidden] {
+:where(m-taskbar .m-taskbar-arrange-menu[hidden]) {
     display: none;
 }
-:where(m-taskbar) .m-taskbar-arrange-item {
+:where(m-taskbar .m-taskbar-arrange-item) {
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -447,8 +445,7 @@ const CSS = `
     white-space: nowrap;
     cursor: pointer;
 }
-:where(m-taskbar) .m-taskbar-arrange-item:hover,
-:where(m-taskbar) .m-taskbar-arrange-item:focus-visible {
+:where(m-taskbar .m-taskbar-arrange-item:hover, m-taskbar .m-taskbar-arrange-item:focus-visible) {
     background: var(--m-taskbar-menu-hover);
     outline: none;
 }
@@ -555,6 +552,7 @@ class MoonsaultWindow extends HTMLElement {
 
     disconnectedCallback() {
         this.#endDrag?.();
+        this.#stopAnimating();
         document.removeEventListener('moonsault:languagechange', this.#relabel);
     }
 
@@ -1044,7 +1042,8 @@ class MoonsaultWindow extends HTMLElement {
             }
             this.#geometry = this.#clamp({ ...origin, x: origin.x + pointer.x - start.x, y: origin.y + pointer.y - start.y });
             this.#render();
-            zone = this.#parts && this.#hasControl('maximize') ? snapZone(pointer.x, pointer.y, bounds) : null;
+            const canSnap = this.#parts && this.#hasControl('maximize') && this.getAttribute('data-resizable') !== 'false';
+            zone = canSnap ? snapZone(pointer.x, pointer.y, bounds) : null;
             this.desktop?.showSnapPreview(zone ? snapGeometry(zone, bounds, { gap: this.desktop.arrangeGap }) : null);
         }, () => {
             if (!moved) {
@@ -1258,6 +1257,7 @@ class MoonsaultDesktop extends HTMLElement {
      * @param {string} [options.controls] - Which buttons to show, e.g. `'minimize close'`.
      * @param {boolean} [options.resizable] - False for a window that can't be resized.
      * @returns {MoonsaultWindow} The new window.
+     * @throws {TypeError} If `url` uses a disallowed protocol.
      */
     open({ title = '', icon, content, url, sandbox, allow, x, y, width, height, controls, resizable } = {}) {
         let parsedUrl = null;

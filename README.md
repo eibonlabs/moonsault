@@ -44,7 +44,7 @@ A new copy of moonsault has no apps, so the first page you'll see is a welcome s
 | `npm run lint` | Lint the framework and tooling |
 | `npm run docs` | Write the API reference into the wiki (`docs/wiki/api`) from the documentation comments (see [Documenting Code](docs/wiki/Documenting-Code.md)) |
 
-The development server can be configured with `HOST`, `PORT`, and `CSP`, in the environment or in a `.env.local` file (see `.env.example`). See [Development Server and Security](docs/wiki/Development-Server-and-Security.md).
+The development server can be configured with `HOST`, `PORT`, `CREATE_PORT`, `CSP`, and `APP_SOURCES`, in the environment or in a `.env.local` file (see `.env.example`). See [Development Server and Security](docs/wiki/Development-Server-and-Security.md).
 
 **Using an AI assistant?** moonsault includes instructions that keep generated apps within the framework (no React, npm packages, or build tools mixed in). See [Building Apps with AI Assistants](docs/wiki/Building-Apps-with-AI-Assistants.md).
 

@@ -10,7 +10,7 @@ import '../../components/TrackList/index.js';
 import '../../components/TrackDetails/index.js';
 import '../../components/Layers/index.js';
 import '../../components/EventLog/index.js';
-import { start, text } from '../../tracks.js';
+import { start, pause, text } from '../../tracks.js';
 
 // the space around and between the panels, and the width of a column
 const MARGIN = 12;
@@ -31,19 +31,23 @@ customElements.define(componentName, class extends HTMLElement {
 
     // connect component
     connectedCallback() {
-        if (!buildComponent(html, css, this)) {
-            return;
+        if (buildComponent(html, css, this)) {
+            this.desktop = this.querySelector('m-desktop');
+            // after the page has its size, so the panels fit the window area
+            requestAnimationFrame(() => {
+                if (this.isConnected) {
+                    this.openPanels();
+                }
+            });
         }
         start();
-        this.desktop = this.querySelector('m-desktop');
-        // after the page has its size, so the panels fit the window area
-        requestAnimationFrame(() => this.openPanels());
     }
 
     // disconnect component
     disconnectedCallback() {
         queueMicrotask(() => {
             if (!this.isConnected) {
+                pause();
                 this.resizes?.disconnect();
             }
         });

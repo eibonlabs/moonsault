@@ -37,8 +37,8 @@ setupApp({
 
 | Setting | Required | Description |
 | --- | --- | --- |
-| `config` | yes | The app's [config.js](Application-config.js.md), available as `moonsault.config`. |
-| `localization` | yes | The app's [localization.js](Application-localization.js.md). |
+| `config` | no | The app's [config.js](Application-config.js.md), available as `moonsault.config` (defaults to `{}`). |
+| `localization` | no | The app's [localization.js](Application-localization.js.md) (defaults to `{}`). |
 | `routes` | yes | The routes from [routes.js](Application-routes.js.md). |
 | `layout` | yes | The HTML for the app's layout. Must contain `<div id="page"></div>`. |
 | `defaultRoute` | no | The route to show when the URL doesn't have one, e.g. `#/home`. |

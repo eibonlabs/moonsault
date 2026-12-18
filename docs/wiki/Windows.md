@@ -1,6 +1,6 @@
 # Windows
 
-moonsault has windows built in: any component can be shown in a window that can be moved, resized, minimized, maximized, and closed, with a taskbar to switch between them. They're in [`src/lib/windows.js`](../../src/lib/windows.js), which you import where you use them. They work under a strict Content Security Policy and with the keyboard.
+moonsault has windows built in: any component can be shown in a window that can be moved, resized, minimized, maximized, and closed, with a taskbar to switch between them. They're in `src/lib/windows.js`, which you import where you use them. They work under a strict Content Security Policy and with the keyboard.
 
 To see them working, create an app with the demo (`node create app NAME --demo`) and open its Desktop page. To show the site's apps together, each in its own window, make a [desktop app](Desktop.md).
 
@@ -81,9 +81,10 @@ The desktop also has:
 | `desktop.tileHorizontal()` | **Tile Horizontal:** the windows stacked from top to bottom, each the full width of the desktop. |
 | `desktop.tileVertical()` | **Tile Vertical:** the windows side by side from left to right, each the full height of the desktop. |
 | `desktop.grid()` | **Grid:** the windows in rows and columns that fill the desktop. |
+| `desktop.arrange(name)` | The same, by name: `cascade`, `tile-horizontal`, `tile-vertical`, or `grid`. |
+| `desktop.arrangeGap` | The margin in pixels around and between arranged/snapped windows (from `--m-window-arrange-gap`, default `8`). |
 
 Arranged windows have `--m-window-arrange-gap` (8 px) around and between them.
-| `desktop.arrange(name)` | The same, by name: `cascade`, `tile-horizontal`, `tile-vertical`, or `grid`. |
 
 And each window has:
 
@@ -91,7 +92,9 @@ And each window has:
 | --- | --- |
 | `win.title` | Get or set the title. |
 | `win.content` | The element that holds the window's content. |
+| `win.desktop` | The `<m-desktop>` that contains this window, or `null`. |
 | `win.geometry` | Get or set `{ x, y, width, height }`. |
+| `win.setGeometry(geometry, { animate })` | Move/resize the window, optionally animating the change. |
 | `win.state` | `normal`, `minimized`, or `maximized`. |
 | `win.active` | True if it's the window in front. |
 | `win.activate()`, `win.minimize()`, `win.maximize()`, `win.restore()`, `win.toggleMaximize()` | |

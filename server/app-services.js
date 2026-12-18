@@ -148,12 +148,14 @@ const createAppServices = ({ appsDirectory, patience = DEFAULT_PATIENCE, warn = 
 
     /** Forgets the app's loaded modules, so the next start reads its code again. */
     const unload = (folder) => {
+        const prefix = process.platform === 'win32' ? (folder + path.sep).toLowerCase() : folder + path.sep;
+        const matches = (file) => Boolean(file) && (process.platform === 'win32' ? file.toLowerCase().startsWith(prefix) : file.startsWith(prefix));
         for (const file of Object.keys(require.cache)) {
-            if (file.startsWith(folder + path.sep)) {
+            if (matches(file)) {
                 delete require.cache[file];
             }
         }
-        module.children = module.children.filter((child) => !child.filename?.startsWith(folder + path.sep));
+        module.children = module.children.filter((child) => !matches(child.filename));
     };
 
     const startNow = async (appName) => {
@@ -236,7 +238,7 @@ const createAppServices = ({ appsDirectory, patience = DEFAULT_PATIENCE, warn = 
     /**
      * Tells what an app's service is doing.
      *
-     * @param {string} appName - The app's name.
+     * @param {string} name - The app's name.
      * @returns {ServiceStatus} Its state.
      */
     const status = (name) => {
@@ -298,6 +300,7 @@ const createAppServices = ({ appsDirectory, patience = DEFAULT_PATIENCE, warn = 
         return inTurn(appName, async () => {
             await stopNow(appName);
             entries.delete(appName);
+            answering.delete(appName);
         });
     };
 
@@ -350,13 +353,20 @@ const createAppServices = ({ appsDirectory, patience = DEFAULT_PATIENCE, warn = 
         if (response.closed || response.destroyed) {
             return;
         }
-        if (!answering.has(appName)) {
-            answering.set(appName, new Set());
-        }
-        answering.get(appName).add(response);
-        response.once('close', () => answering.get(appName).delete(response));
         const current = entries.get(appName);
         if (current?.state === 'running') {
+            let tracked = answering.get(appName);
+            if (!tracked) {
+                tracked = new Set();
+                answering.set(appName, tracked);
+            }
+            tracked.add(response);
+            response.once('close', () => {
+                tracked.delete(response);
+                if (tracked.size === 0 && answering.get(appName) === tracked) {
+                    answering.delete(appName);
+                }
+            });
             current.router.route(request, response, next);
         } else {
             next();

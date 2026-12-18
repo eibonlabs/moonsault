@@ -90,7 +90,7 @@ When you create a component or page with the moonsault create GUI or command lin
 | `ShoppingCart` (page) | `pages/ShoppingCart` | `p-shopping-cart` | `#/shopping-cart` |
 | `About` (page) | `pages/About` | `p-about` | `#/about` |
 
-The create tools tell you the element name (and route) after they create it. Apps made with older versions used names like `c-todo-list`; those keep working.
+The create tools tell you the element name (and route) after they create it. Apps made with older versions used names like `c-todolist` (without hyphens between words); those keep working.
 
 ## Finding Components and Calling Their Methods
 

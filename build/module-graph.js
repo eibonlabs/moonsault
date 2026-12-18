@@ -11,6 +11,51 @@ const REGEX_PRECEDERS = new Set(['(', '[', '{', ',', ';', ':', '=', '!', '?', '&
 const REGEX_KEYWORDS = new Set(['return', 'typeof', 'void', 'delete', 'await', 'yield', 'throw', 'case', 'in', 'of', 'else']);
 
 /**
+ * Advances past a string or template literal starting at `start`, handling
+ * escapes and nested strings, comments, and templates inside `${...}` expressions.
+ *
+ * @param {string} source - JavaScript source.
+ * @param {number} start - Index of the opening quote or backtick.
+ * @returns {number} Index of the closing quote/backtick (or `source.length` if unterminated).
+ */
+const scanStringLiteral = (source, start) => {
+    const quote = source[start];
+    let j = start + 1;
+    while (j < source.length && source[j] !== quote) {
+        if (source[j] === '\\') {
+            j += 2;
+        } else if (quote === '`' && source[j] === '$' && source[j + 1] === '{') {
+            j += 2;
+            let depth = 1;
+            while (j < source.length && depth > 0) {
+                const c = source[j];
+                const n = source[j + 1];
+                if (c === '/' && n === '/') {
+                    const end = source.indexOf('\n', j);
+                    j = end === -1 ? source.length : end + 1;
+                } else if (c === '/' && n === '*') {
+                    const end = source.indexOf('*/', j + 2);
+                    j = end === -1 ? source.length : end + 2;
+                } else if (c === '\'' || c === '"' || c === '`') {
+                    j = scanStringLiteral(source, j) + 1;
+                } else if (c === '{') {
+                    depth += 1;
+                    j += 1;
+                } else if (c === '}') {
+                    depth -= 1;
+                    j += 1;
+                } else {
+                    j += 1;
+                }
+            }
+        } else {
+            j += 1;
+        }
+    }
+    return j;
+};
+
+/**
  * Replaces comments (and regex literal bodies) with spaces (keeping line breaks),
  * so rules only look at code and strings. Strings and template literals are kept.
  *
@@ -61,23 +106,7 @@ const stripComments = (source) => {
                 prevToken = char;
             }
         } else if (char === '\'' || char === '"' || char === '`') {
-            let j = i + 1;
-            while (j < source.length && source[j] !== char) {
-                if (source[j] === '\\') {
-                    j += 2;
-                } else if (char === '`' && source[j] === '$' && source[j + 1] === '{') {
-                    j += 2;
-                    let depth = 1;
-                    while (j < source.length && depth > 0) {
-                        if (source[j] === '{') depth += 1;
-                        else if (source[j] === '}') depth -= 1;
-                        else if (source[j] === '\\') j += 1;
-                        j += 1;
-                    }
-                } else {
-                    j += 1;
-                }
-            }
+            const j = scanStringLiteral(source, i);
             out += source.slice(i, j + 1);
             i = j + 1;
             prevToken = '"';
@@ -115,23 +144,7 @@ const stringSpans = (code) => {
         const ch = code[i];
         if (ch === '\'' || ch === '"' || ch === '`') {
             const start = i;
-            let j = i + 1;
-            while (j < code.length && code[j] !== ch) {
-                if (code[j] === '\\') {
-                    j += 2;
-                } else if (ch === '`' && code[j] === '$' && code[j + 1] === '{') {
-                    j += 2;
-                    let depth = 1;
-                    while (j < code.length && depth > 0) {
-                        if (code[j] === '{') depth += 1;
-                        else if (code[j] === '}') depth -= 1;
-                        else if (code[j] === '\\') j += 1;
-                        j += 1;
-                    }
-                } else {
-                    j += 1;
-                }
-            }
+            const j = scanStringLiteral(code, i);
             spans.push([start, j]);
             i = j;
         }

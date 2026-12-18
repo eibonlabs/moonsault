@@ -1,7 +1,7 @@
 const componentName = 'c-markdown';
 
 import { buildComponent } from '../../../../lib/moonsault.js';
-import { marked } from './marked.esm.js';
+import { marked } from '../../assets/lib/marked/marked.esm.js';
 import { sanitize } from './sanitize.js';
 import html from './html.js';
 import css from './css.js';
@@ -22,6 +22,9 @@ customElements.define(componentName, class extends HTMLElement {
             throw new Error(`Unable to load markdown from ${src} (${response.status})`);
         }
         const markdown = await response.text();
+        if (!this.isConnected) {
+            return;
+        }
 
         // markdown can contain raw HTML, so it is sanitized before it is added to the page
         this.replaceChildren(sanitize(marked(markdown)));
@@ -46,6 +49,15 @@ customElements.define(componentName, class extends HTMLElement {
             ? dataSrc
             : `${moonsault.currentAppPath}assets/content/${dataSrc}`;
 
-        this.getMarkdownFile(src).catch((err) => console.error(err));
+        this.getMarkdownFile(src).catch((err) => {
+            console.error(err);
+            if (this.isConnected) {
+                const notice = document.createElement('p');
+                notice.className = 'alert danger';
+                notice.setAttribute('role', 'alert');
+                notice.textContent = err.message;
+                this.replaceChildren(notice);
+            }
+        });
     }
 });

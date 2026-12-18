@@ -16,7 +16,6 @@ c-globe .cesium-widget-credits {
     bottom: 48px !important;
     left: 50% !important;
     transform: translateX(-50%);
-    opacity: 0.7;
 }
 
 c-globe .globe-message {

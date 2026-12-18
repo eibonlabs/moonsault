@@ -76,8 +76,8 @@ const buildStyleNodes = (style, componentName) => {
  * Creates a script element with the path to the JS library and adds it to
  * `<head>`. Does nothing if `<head>` already has a script with that `src`.
  *
- * @param {string} scriptPath - The path of the script to load
- * @param {string} type - The type of script to load. module, text/javascript, etc
+ * @param {string} scriptPath - The path of the script to load.
+ * @param {string} [type] - The type of script to load (`module`, `text/javascript`, etc.).
  */
 const loadScript = (scriptPath, type) => {
     const resolved = new URL(scriptPath, document.baseURI).href;

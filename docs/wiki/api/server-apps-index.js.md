@@ -116,17 +116,19 @@ The list of apps as JSON, for launchers such as the desktop app
 
 <sub>`server/apps-index.js:243`</sub>
 
-### `start(app, siteDir)`
+### `start(app, siteDir, [options])`
 
-Registers `/apps/` and `/apps/apps.json` on the development server. `/apps`
-redirects to `/apps/`.
+Registers `/apps/apps.json` and, unless `html` is false, `/apps/` on the
+server (`/apps` redirects to `/apps/`).
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `app` | `object` | The server's app (server/http-app.js). |
 | `siteDir` | `string` | The folder being served (public or src). |
+| `options` (optional) | `object` |  |
+| `options.html` (optional) | `boolean` | Serve the `/apps/` HTML index page. Default: `true`. |
 
-<sub>`server/apps-index.js:254`</sub>
+<sub>`server/apps-index.js:256`</sub>
 
 ## Inside the module
 

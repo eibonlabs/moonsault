@@ -49,7 +49,12 @@ const TOKEN_GROUPS = [
         id: 'shapes',
         title: 'Shapes & Type (both modes)',
         mode: 'shared',
-        tokens: ['--m-radius-sm', '--m-radius', '--m-radius-lg', '--m-control-height', '--m-font-size-sm', '--m-font-size', '--m-font-size-lg', '--m-font-size-xl', '--m-font-size-2xl', '--m-line-height'],
+        tokens: [
+            '--m-radius-sm', '--m-radius', '--m-radius-lg', '--m-control-height',
+            '--m-font', '--m-font-mono', '--m-font-weight-strong',
+            '--m-font-size-sm', '--m-font-size', '--m-font-size-lg', '--m-font-size-xl', '--m-font-size-2xl',
+            '--m-line-height', '--m-selected-background', '--m-duration', '--m-ease',
+        ],
     },
     {
         id: 'spacing',
@@ -193,6 +198,7 @@ const createThemeEditor = ({ container, askNewTheme, showResult, onThemesChanged
             return;
         }
         previewCanvas.setAttribute('data-mode', activeMode);
+        previewCanvas.style.colorScheme = activeMode;
         const modeValues = activeMode === 'dark' ? state.dark : state.light;
         for (const [key, value] of Object.entries(state.shared)) {
             previewCanvas.style.setProperty(key, value);
@@ -224,9 +230,13 @@ const createThemeEditor = ({ container, askNewTheme, showResult, onThemesChanged
                     contrastEl.textContent = 'Contrast checks pass in both light and dark mode.';
                 } else {
                     contrastEl.className = 'te-contrast warning';
+                    const list = el('ul', 'te-contrast-list');
+                    for (const msg of warnings) {
+                        list.append(el('li', '', msg));
+                    }
                     contrastEl.replaceChildren(
-                        el('strong', '', `${warnings.length} contrast warning(s): `),
-                        el('span', '', warnings[0]),
+                        el('strong', '', `${warnings.length} contrast warning(s):`),
+                        list,
                     );
                 }
             } catch {
@@ -254,10 +264,13 @@ const createThemeEditor = ({ container, askNewTheme, showResult, onThemesChanged
                     continue;
                 }
                 const row = el('div', 'te-token-row');
+                const inputId = `te-token-${group.id}-${token.replace(/^--/, '')}`;
                 const label = el('label', 'te-token-name', token.replace(/^--m-/, ''));
+                label.htmlFor = inputId;
                 label.title = token;
                 const inputs = el('div', 'te-token-inputs');
                 const textInput = document.createElement('input');
+                textInput.id = inputId;
                 textInput.type = 'text';
                 textInput.value = bucket[token] ?? '';
                 textInput.setAttribute('aria-label', `${token} (${group.mode === 'shared' ? 'both modes' : activeMode})`);
@@ -354,20 +367,24 @@ const createThemeEditor = ({ container, askNewTheme, showResult, onThemesChanged
         if (!state || !state.editable) {
             return;
         }
-        const res = await fetch(`/create/api/themes/${encodeURIComponent(state.name)}`, {
-            method: 'put',
-            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-            body: JSON.stringify({ shared: state.shared, light: state.light, dark: state.dark }),
-        });
-        const data = await res.json();
-        await showResult(data, 'Theme saved', 'The theme wasn\'t saved');
-        if (data.status === 200) {
-            state.initial = {
-                shared: { ...state.shared },
-                light: { ...state.light },
-                dark: { ...state.dark },
-            };
-            onThemesChanged();
+        try {
+            const res = await fetch(`/create/api/themes/${encodeURIComponent(state.name)}`, {
+                method: 'put',
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify({ shared: state.shared, light: state.light, dark: state.dark }),
+            });
+            const data = await res.json();
+            await showResult(data, 'Theme saved', 'The theme wasn\'t saved');
+            if (data.status === 200) {
+                state.initial = {
+                    shared: { ...state.shared },
+                    light: { ...state.light },
+                    dark: { ...state.dark },
+                };
+                onThemesChanged();
+            }
+        } catch {
+            await showResult({ status: 'error', message: 'Could not reach the development server.' }, '', 'The theme wasn\'t saved');
         }
     });
 
@@ -379,20 +396,24 @@ const createThemeEditor = ({ container, askNewTheme, showResult, onThemesChanged
         if (!name) {
             return;
         }
-        const res = await fetch('/create/api/themes', {
-            method: 'post',
-            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                name,
-                base: state.name,
-                values: { shared: state.shared, light: state.light, dark: state.dark },
-            }),
-        });
-        const data = await res.json();
-        await showResult(data, 'Theme created', 'The theme wasn\'t created');
-        if (data.status === 200 && data.data?.name) {
-            await onThemesChanged();
-            await open(data.data.name);
+        try {
+            const res = await fetch('/create/api/themes', {
+                method: 'post',
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name,
+                    base: state.name,
+                    values: { shared: state.shared, light: state.light, dark: state.dark },
+                }),
+            });
+            const data = await res.json();
+            await showResult(data, 'Theme created', 'The theme wasn\'t created');
+            if (data.status === 200 && data.data?.name) {
+                await onThemesChanged();
+                await open(data.data.name);
+            }
+        } catch {
+            await showResult({ status: 'error', message: 'Could not reach the development server.' }, '', 'The theme wasn\'t created');
         }
     });
 
@@ -403,8 +424,15 @@ const createThemeEditor = ({ container, askNewTheme, showResult, onThemesChanged
      * @returns {Promise<void>}
      */
     const open = async (themeName) => {
-        const res = await fetch(`/create/api/themes/${encodeURIComponent(themeName)}`, { cache: 'no-store' });
-        const data = await res.json();
+        let res;
+        let data;
+        try {
+            res = await fetch(`/create/api/themes/${encodeURIComponent(themeName)}`, { cache: 'no-store' });
+            data = await res.json();
+        } catch {
+            await showResult({ status: 'error', message: 'Could not load theme.' }, '', 'Theme error');
+            return;
+        }
         if (!res.ok) {
             await showResult({ status: 'error', message: data.message || 'Could not load theme.' }, '', 'Theme error');
             return;
@@ -422,7 +450,9 @@ const createThemeEditor = ({ container, askNewTheme, showResult, onThemesChanged
                 dark: { ...data.dark },
             },
         };
-        activeMode = document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light';
+        const chosenMode = document.documentElement.dataset.mode;
+        const systemDark = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
+        activeMode = chosenMode === 'dark' || (!chosenMode && systemDark) ? 'dark' : 'light';
         updateHeader();
         applyPreview();
         renderControls();

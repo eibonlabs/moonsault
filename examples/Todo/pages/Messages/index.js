@@ -38,6 +38,9 @@ customElements.define(componentName, class extends HTMLElement {
 
     async #showStatus() {
         const connected = await desktop.ready;
+        if (!this.isConnected) {
+            return;
+        }
         this.querySelector('.messages-status').textContent = connected
             ? `This app (${moonsault.currentApp}) is in a desktop at ${desktop.origin}. Messages you send go to the other apps that show this page.`
             : this.querySelector('.messages-status').textContent;

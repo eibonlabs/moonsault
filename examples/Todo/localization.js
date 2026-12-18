@@ -40,8 +40,19 @@ const localization = {
         configHeading: 'Configuration',
         resetButton: 'Reset to the sample todos',
         footerText: 'Built with moonsault',
-        testLocalization: 'Localization works!',
-        localizeHelloWorld: 'Nested localization'
+        navLabel: 'Navigation',
+        pageNotFound: 'Page not found!',
+        loadingMessage: 'Loading…',
+        errorMessage: 'Something went wrong. Please try again.',
+        confirmResetTitle: 'Reset todos?',
+        confirmResetText: 'This replaces the current list with the sample todos.',
+        cancelButton: 'Cancel',
+        helloWorldIntro: 'This is Hello World component!',
+        helloWorldButton: 'Click me!',
+        helloWorldTitle: 'Hello World!',
+        helloWorldDialogText: 'The component\'s helloWorld() method opened this dialog.',
+        closeButton: 'Close',
+        testLocalization: 'Localization works!'
     },
     es: {
         appTitle: 'Tareas',
@@ -84,8 +95,19 @@ const localization = {
         configHeading: 'Configuración',
         resetButton: 'Restablecer las tareas de ejemplo',
         footerText: 'Hecho con moonsault',
-        testLocalization: '¡La localización funciona!',
-        localizeHelloWorld: 'Localización anidada'
+        navLabel: 'Navegación',
+        pageNotFound: '¡Página no encontrada!',
+        loadingMessage: 'Cargando…',
+        errorMessage: 'Algo salió mal. Inténtalo de nuevo.',
+        confirmResetTitle: '¿Restablecer las tareas?',
+        confirmResetText: 'Esto reemplaza la lista actual con las tareas de ejemplo.',
+        cancelButton: 'Cancelar',
+        helloWorldIntro: '¡Este es el componente Hello World!',
+        helloWorldButton: '¡Haz clic!',
+        helloWorldTitle: '¡Hola Mundo!',
+        helloWorldDialogText: 'El método helloWorld() del componente abrió este diálogo.',
+        closeButton: 'Cerrar',
+        testLocalization: '¡La localización funciona!'
     }
 };
 

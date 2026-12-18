@@ -13,7 +13,7 @@ component level import inside your component's html.js file
 
 `import '../Markdown/index.js';`
 
-Full URLs (starting with `http://` or `https://`) are loaded as they are. Anything else is loaded from your application's `assets/content` directory.
+Full URLs (starting with `http://` or `https://`) are loaded as they are, though note that cross-origin URLs are blocked under a strict Content Security Policy (`default-src 'self'`) and unavailable on isolated/offline networks. Keep Markdown files in your application's `assets/content` directory for offline and CSP-safe apps. Anything else is loaded from your application's `assets/content` directory.
 
 ## Safety
 

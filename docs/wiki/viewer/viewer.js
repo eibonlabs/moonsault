@@ -1,11 +1,12 @@
-/*
- * Shows the wiki's Markdown pages in the browser, with the sidebar from
- * _Sidebar.md: each `# Heading` and the list under it becomes a group that
- * opens and closes (the group of the page being read is open), and the
- * "Find a page" box filters the links. Pages are chosen with the URL hash, e.g. index.html#Deployment,
- * or index.html#api/Home for a page in the api folder (the API reference that
- * `npm run docs` makes). Everything is loaded from this folder, so it works
- * offline and with a strict Content Security Policy.
+/**
+ * @module docs/wiki/viewer/viewer
+ * @description Shows the wiki's Markdown pages in the browser, with the sidebar
+ * from `_Sidebar.md`: each `# Heading` and the list under it becomes a group
+ * that opens and closes (the group of the page being read is open), and the
+ * "Find a page" box filters the links. Pages are chosen with the URL hash, e.g.
+ * `index.html#Deployment`, or `index.html#api/Home` for a page in the `api`
+ * folder (the API reference that `npm run docs` makes). Everything is loaded
+ * from this folder, so it works offline and with a strict Content Security Policy.
  */
 import { marked } from './marked.esm.js';
 import { sanitize } from './sanitize.js';
@@ -57,7 +58,7 @@ const render = (markdown, page = '_Sidebar.md') => {
         const target = new URL(file, base);
         const inWiki = target.href.startsWith(wiki.href) ? target.href.slice(wiki.href.length) : null;
         if (inWiki && inWiki.endsWith('.md')) {
-            link.setAttribute('href', `#${decodeURIComponent(inWiki).replace(/\.md$/, '')}${anchor ? `#${anchor}` : ''}`);
+            link.setAttribute('href', `#${safeDecode(inWiki).replace(/\.md$/, '')}${anchor ? `#${anchor}` : ''}`);
         } else {
             link.setAttribute('href', new URL(href, base).href);
         }
@@ -65,9 +66,24 @@ const render = (markdown, page = '_Sidebar.md') => {
     for (const image of fragment.querySelectorAll('img[src]')) {
         image.setAttribute('src', new URL(image.getAttribute('src'), base).href);
     }
-    // ids for headings, so links like Page#naming work
+    // ids for headings, so links like Page#naming work; avoid colliding with viewer chrome ids or duplicate headings
+    const reservedIds = new Set(['sidebar', 'content', 'page-filter', 'no-pages']);
+    const seenIds = new Set();
     for (const heading of fragment.querySelectorAll('h1, h2, h3, h4')) {
-        heading.id = heading.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const baseId = heading.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (!baseId) {
+            continue;
+        }
+        let id = reservedIds.has(baseId) ? `section-${baseId}` : baseId;
+        if (seenIds.has(id)) {
+            let suffix = 2;
+            while (seenIds.has(`${id}-${suffix}`)) {
+                suffix += 1;
+            }
+            id = `${id}-${suffix}`;
+        }
+        seenIds.add(id);
+        heading.id = id;
     }
     return fragment;
 };
@@ -97,7 +113,7 @@ const load = async (file) => {
  */
 const markCurrent = (page, anchor = '') => {
     const links = [...sidebar.querySelectorAll('a')].map((link) => {
-        const [, linkPage, linkAnchor = ''] = decodeURIComponent(link.getAttribute('href')).split('#');
+        const [, linkPage, linkAnchor = ''] = safeDecode(link.getAttribute('href') || '').split('#');
         return { link, linkPage, linkAnchor };
     });
     const exact = links.filter(({ linkPage, linkAnchor }) => linkPage === page && linkAnchor === anchor);
@@ -237,7 +253,7 @@ const showPage = async () => {
     const anchor = safeDecode(location.hash.slice(1)).split('#')[1];
     markCurrent(page, anchor);
     openCurrentGroup();
-    const target = anchor && document.getElementById(anchor);
+    const target = anchor && (content.querySelector(`#${CSS.escape(anchor)}`) || content.querySelector(`#${CSS.escape(`section-${anchor}`)}`));
     if (target) {
         target.scrollIntoView();
     } else {

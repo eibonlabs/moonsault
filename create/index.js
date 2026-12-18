@@ -30,8 +30,12 @@
             createFromTemplate,
             createPage: createPageFiles,
             tagName,
-            setDefaultApp
+            partWithSameTag,
+            setDefaultApp,
+            THEMES_DIR
         } = require('./create/api/services/helpers.js'),
+        { formatResult } = require('./create/api/services/check.js'),
+        { readThemeList } = require('./create/api/services/check-themes.js'),
         { listInstallable, inspectApp, installApp, trustWarning, describeInstall } = require('./create/api/services/install.js');
 
     // APP_SOURCES (more folders to install apps from) can be in .env.local
@@ -102,6 +106,8 @@
                 showMessageAndContinue(invalidNameMessage('page'));
             } else if (fs.existsSync(path.join(APPS_DIR, appName, 'pages', capitalizeFirstLetter(name)))) {
                 showMessageAndContinue(`The ${name} page already exists!`);
+            } else if (partWithSameTag('pages', appName, name)) {
+                showMessageAndContinue(`The ${name} page would have the same element name (<${tagName('pages', name)}>) as ${partWithSameTag('pages', appName, name)}.`);
             } else {
                 createPageFiles(appName, name)
                     .then(({ route, tag }) => showMessageAndContinue(`Page ${name} (<${tag}>) created! Its route is ${route}.`))
@@ -128,6 +134,8 @@
                 showMessageAndContinue(invalidNameMessage('component'));
             } else if (fs.existsSync(path.join(APPS_DIR, appName, 'components', capitalizeFirstLetter(name)))) {
                 showMessageAndContinue(`The ${name} component already exists!`);
+            } else if (partWithSameTag('components', appName, name)) {
+                showMessageAndContinue(`The ${name} component would have the same element name (<${tagName('components', name)}>) as ${partWithSameTag('components', appName, name)}.`);
             } else {
                 createFromTemplate('components', appName, name)
                     .then(() => showMessageAndContinue(`Component ${name} (<${tagName('components', name)}>) created!`))
@@ -196,6 +204,11 @@
         console.log('Choose 1, 2, or 3 [1]:');
         process.stdin.once('data', (selection) => {
             selection = selection.toString().trim();
+            if (selection !== '' && !['1', '2', '3'].includes(selection)) {
+                console.log('Please enter 1, 2, or 3 (or press ENTER for 1).');
+                askForKind(name);
+                return;
+            }
             const demo = selection === '2';
             const desktop = selection === '3';
             createAppFiles(name, { demo, desktop })
@@ -303,15 +316,42 @@
     }
 
     /**
-     * Checks that an application follows the moonsault rules and shows the result.
+     * Checks one application, or every application and the site's themes.
      *
-     * @param {string} appName - Application name.
+     * @param {string} [appName] - Application name, or empty to check all apps and themes.
      */
     const checkApplication = (appName) => {
         displayLogo();
-        require('./commands.js').run(['check', appName])
+        const args = appName ? ['check', appName] : ['check'];
+        require('./commands.js').run(args)
             .then(() => showMessageAndContinue(''))
             .catch(showError);
+    }
+
+    /**
+     * Lets the user check every application and the site's themes, or one app.
+     */
+    const chooseWhatToCheck = () => {
+        displayLogo();
+        const apps = listDirectories(APPS_DIR);
+        console.log('Please select what to check, or press ENTER to cancel:');
+        console.log('1. All applications and themes');
+        apps.forEach((app, i) => console.log(`${i + 2}. ${app}`));
+        process.stdin.once('data', (input) => {
+            const raw = input.toString().trim();
+            if (raw === '') {
+                displayMainMenu();
+                return;
+            }
+            const selection = parseInt(raw, 10);
+            if (selection === 1) {
+                checkApplication();
+            } else if (!isNaN(selection) && selection >= 2 && selection <= apps.length + 1) {
+                checkApplication(apps[selection - 2]);
+            } else {
+                chooseWhatToCheck();
+            }
+        });
     }
 
     /**
@@ -347,10 +387,23 @@
      * @returns {Promise<void>}
      */
     const confirmInstall = async ({ name, source }) => {
+        const info = await inspectApp(name, source);
+        const megabytes = info.size / 1024 / 1024;
+        const sizeText = megabytes < 0.1 ? `${Math.ceil(info.size / 1024)} KB` : `${megabytes.toFixed(1)} MB`;
+        console.log('');
+        console.log(`${info.name} (${info.source}): ${info.files} file(s), ${sizeText}. ${info.service ? 'Has a backend service.' : 'No backend service.'}`);
+        if (info.csp) {
+            console.log(`Content Security Policy needed: ${info.csp}`);
+        }
+        console.log(formatResult(info.check));
         const install = () => installApp(name, { source, trusted: true })
-            .then((details) => showMessageAndContinue(describeInstall(details)))
+            .then((details) => {
+                console.log('');
+                console.log(describeInstall(details));
+                askToSetDefault(name);
+            })
             .catch(showError);
-        const warning = trustWarning(await inspectApp(name, source));
+        const warning = trustWarning(info);
         if (!warning) {
             await install();
             return;
@@ -369,8 +422,8 @@
     }
 
     /**
-     * Asks for a theme's name and creates it for the whole site (through the
-     * `theme` command, which says what it made or why it couldn't).
+     * Asks for a theme's name and optional base theme, then creates it for the
+     * whole site (through the `theme` command).
      */
     const createTheme = () => {
         displayLogo();
@@ -382,9 +435,30 @@
             } else if (!isValidName(name)) {
                 showMessageAndContinue(invalidNameMessage('theme'));
             } else {
-                require('./commands.js').run(['theme', name])
-                    .then(() => showMessageAndContinue(''))
-                    .catch(showError);
+                let themes = [{ name: 'default', label: 'Default' }];
+                try {
+                    const list = readThemeList(fs.readFileSync(path.join(THEMES_DIR, 'themes.js'), 'utf8'));
+                    if (list.themes?.length) {
+                        themes = list.themes;
+                    }
+                } catch {
+                    // fall back to default
+                }
+                console.log('');
+                console.log('Start from which theme? (press ENTER for default):');
+                themes.forEach((t, i) => console.log(`  ${i + 1}. ${t.name}`));
+                process.stdin.once('data', (choice) => {
+                    const raw = choice.toString().trim();
+                    let base = 'default';
+                    if (raw !== '') {
+                        const idx = parseInt(raw, 10) - 1;
+                        base = themes[idx]?.name || raw;
+                    }
+                    const args = base && base !== 'default' ? ['theme', name, '--base', base] : ['theme', name];
+                    require('./commands.js').run(args)
+                        .then(() => showMessageAndContinue(''))
+                        .catch(showError);
+                });
             }
         });
     }
@@ -448,7 +522,7 @@
                     selectApp(createPage, "");
                     break;
                 case 6:
-                    selectApp(checkApplication, '');
+                    chooseWhatToCheck();
                     break;
                 case 7:
                     selectApp(updateDesktopApp, 'Please select the desktop app to update, or press ENTER to cancel: ');

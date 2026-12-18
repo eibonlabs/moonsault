@@ -22,9 +22,11 @@ c-status-bar .brand {
     line-height: 1.2;
 }
 
-c-status-bar .brand strong {
+c-status-bar .brand h1 {
     display: block;
+    margin: 0;
     font-size: var(--m-font-size);
+    font-weight: var(--m-font-weight-strong);
 }
 
 c-status-bar .mission {
@@ -122,7 +124,7 @@ c-status-bar .actions > button {
 }
 
 @media (max-width: 1060px) {
-    c-status-bar .brand strong,
+    c-status-bar .brand h1,
     c-status-bar .live-text {
         display: none;
     }

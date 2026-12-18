@@ -1,3 +1,0 @@
-Third-party libraries for this app go here, each in its own folder, and are
-listed in libraries.json with their version, license, source, and any changes
-made to them. See the wiki page "Using Third-Party Libraries".

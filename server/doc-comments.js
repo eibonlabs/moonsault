@@ -97,7 +97,14 @@ const skipLiteralOrComment = (text, index, prevChar) => {
     if (char === '\'' || char === '"' || char === '`') {
         let j = index + 1;
         while (j < text.length && text[j] !== char) {
-            j += text[j] === '\\' ? 2 : 1;
+            if (text[j] === '\\') {
+                j += 2;
+            } else if (char === '`' && text[j] === '$' && text[j + 1] === '{') {
+                const close = matchBracket(text, j + 1);
+                j = close === -1 ? text.length : close + 1;
+            } else {
+                j += 1;
+            }
         }
         return j;
     }
@@ -243,7 +250,8 @@ const scan = (source) => {
             if (defined[2]) {
                 return defined[2];
             }
-            const value = new RegExp(`(?:const|let|var)\\s+${defined[3]}\\s*=\\s*(['"\`])([\\w-]+)\\1`).exec(source);
+            const escaped = defined[3].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const value = new RegExp(`(?:const|let|var)\\s+${escaped}\\s*=\\s*(['"\`])([\\w-]+)\\1`).exec(source);
             return value ? value[2] : defined[3];
         }
         return 'class';

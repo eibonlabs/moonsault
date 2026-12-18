@@ -54,16 +54,26 @@ const resolveLanguage = (language, localization) => {
  * `resolveLanguage`, so `en-US` uses `en`). Elements whose key has no
  * translation keep their text.
  *
- * @param {HTMLElement} element - The root element to search for localized strings.
- * @returns {HTMLElement} The same element, after replacing the text of it and
+ * @param {Element} element - The root element to search for localized strings.
+ * @returns {Element} The same element, after replacing the text of it and
  *          of each descendant whose `data-localize` key has a translation (any
  *          child elements of those are replaced too).
- * @throws {TypeError} If element isn't an HTMLElement.
+ * @throws {TypeError} If element isn't an Element.
  */
 const localize = (element) => {
     const ElementClass = typeof Element !== 'undefined' ? Element : HTMLElement;
     if (!(element instanceof ElementClass)) {
         throw new TypeError('element must be an Element');
+    }
+
+    // the element itself can have data-localize too, e.g. a top-level
+    // <h1 data-localize="title"> in a component's template
+    const nodes = [...element.querySelectorAll('[data-localize]')];
+    if (element.hasAttribute('data-localize')) {
+        nodes.unshift(element);
+    }
+    if (nodes.length === 0) {
+        return element;
     }
 
     const localization = moonsault.localization;
@@ -79,13 +89,6 @@ const localize = (element) => {
     if (!strings) {
         warnOnce(`moonsault: there is no "${language}" in localization.js; skipping translation.`);
         return element;
-    }
-
-    // the element itself can have data-localize too, e.g. a top-level
-    // <h1 data-localize="title"> in a component's template
-    const nodes = [...element.querySelectorAll('[data-localize]')];
-    if (element.hasAttribute('data-localize')) {
-        nodes.unshift(element);
     }
 
     for (const el of nodes) {

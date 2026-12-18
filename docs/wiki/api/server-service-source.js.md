@@ -22,7 +22,7 @@ copied) rather than data.
 
 **Returns** `boolean`: True if it is service source code.
 
-<sub>`server/service-source.js:32`</sub>
+<sub>`server/service-source.js:42`</sub>
 
 ### `isServiceSourceRequest(requestPath)`
 
@@ -39,7 +39,7 @@ directories are not service source.
 
 **Returns** `boolean`
 
-<sub>`server/service-source.js:45`</sub>
+<sub>`server/service-source.js:55`</sub>
 
 ### `isServiceSourcePath(filePath)`
 
@@ -53,13 +53,13 @@ URL-encoded). Used by the build.
 
 **Returns** `boolean`
 
-<sub>`server/service-source.js:67`</sub>
+<sub>`server/service-source.js:74`</sub>
 
 ### `DATA_FOLDER`
 
 The folder, in each app, where its backend services keep their data.
 
-<sub>`server/service-source.js:75`</sub>
+<sub>`server/service-source.js:82`</sub>
 
 ### `isAppDataPath(filePath)`
 
@@ -73,7 +73,7 @@ URL-encoded). A component or page named `Data` is not the data folder.
 
 **Returns** `boolean`
 
-<sub>`server/service-source.js:85`</sub>
+<sub>`server/service-source.js:92`</sub>
 
 ### `isServerOnlyPath(filePath)`
 
@@ -86,7 +86,7 @@ Used by the build, which doesn't copy them.
 
 **Returns** `boolean`
 
-<sub>`server/service-source.js:97`</sub>
+<sub>`server/service-source.js:104`</sub>
 
 ### `isServerOnlyRequest(requestPath)`
 
@@ -101,7 +101,7 @@ refused too.
 
 **Returns** `boolean`
 
-<sub>`server/service-source.js:108`</sub>
+<sub>`server/service-source.js:115`</sub>
 
 ## Inside the module
 
@@ -110,6 +110,20 @@ refused too.
 File names that are service source code (or its source maps).
 
 <sub>`server/service-source.js:14`</sub>
+
+### `normalizeSegment(segment)`
+
+Normalizes a single path segment for server-only checks: lowercases it,
+strips Windows NTFS alternate data stream suffixes (`:stream`), and removes
+trailing dots/spaces that NTFS silently ignores.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `segment` | `string` |  |
+
+**Returns** `string`
+
+<sub>`server/service-source.js:24`</sub>
 
 ### `normalizeCheckPath(filePath)`
 
@@ -122,4 +136,4 @@ non-canonical forms cannot bypass segment checks.
 
 **Returns** `string`
 
-<sub>`server/service-source.js:23`</sub>
+<sub>`server/service-source.js:33`</sub>

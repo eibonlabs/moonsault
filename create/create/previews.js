@@ -311,6 +311,91 @@ const matchTheme = (frame) => {
 document.addEventListener('moonsault:themechange', () => pictures.forEach(matchTheme));
 
 /**
+ * Runs `goThrough` inside the site origin's read-only inspector frame so the
+ * app never executes on `CREATE_PORT`.
+ *
+ * @param {object} options
+ * @param {string} options.siteOrigin - Origin serving the app (PORT).
+ * @param {string} options.appPath - App path on `siteOrigin`, e.g. `/apps/Todo/`.
+ * @param {object[]} options.components - Component descriptors.
+ * @param {object[]} options.pages - Page descriptors.
+ * @param {function(object, (string|null), string=): void} options.onPicture - Picture callback.
+ * @param {AbortSignal} options.signal - Abort signal.
+ * @returns {Promise<void>}
+ */
+const goThroughRemote = ({ siteOrigin, appPath, components, pages, onPicture, signal }) => new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+        reject(signal.reason);
+        return;
+    }
+    const id = `previews-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const byKey = new Map();
+    const taggedComponents = components.map((part) => {
+        const key = `component:${part.name}`;
+        byKey.set(key, part);
+        return { ...part, kind: 'component' };
+    });
+    const taggedPages = pages.map((part) => {
+        const key = `page:${part.name}`;
+        byKey.set(key, part);
+        return { ...part, kind: 'page' };
+    });
+
+    const frame = makeFrame({ title: 'Previews', ...VIEWS.page });
+    Object.assign(frame.style, { position: 'fixed', top: '0', left: '0', opacity: '0', zIndex: '-1' });
+    frame.inert = true;
+    const cleanup = () => {
+        window.removeEventListener('message', onMessage);
+        signal?.removeEventListener('abort', onAbort);
+        frame.remove();
+    };
+    const onAbort = () => {
+        try {
+            frame.contentWindow?.postMessage({ type: 'abort', id }, siteOrigin);
+        } catch {
+            // frame already gone
+        }
+        cleanup();
+        reject(signal.reason);
+    };
+    const onMessage = (event) => {
+        if (event.source !== frame.contentWindow || event.origin !== siteOrigin || !event.data || typeof event.data !== 'object') {
+            return;
+        }
+        const msg = event.data;
+        if (msg.type === 'moonsault:inspect:ready') {
+            frame.contentWindow.postMessage({
+                type: 'previews',
+                id,
+                appPath,
+                components: taggedComponents,
+                pages: taggedPages,
+            }, siteOrigin);
+            return;
+        }
+        if (msg.id !== id) {
+            return;
+        }
+        if (msg.type === 'picture') {
+            const part = byKey.get(msg.key);
+            if (part) {
+                onPicture(part, msg.picture, msg.instead);
+            }
+        } else if (msg.type === 'done') {
+            cleanup();
+            resolve();
+        } else if (msg.type === 'error') {
+            cleanup();
+            reject(new Error(msg.message || 'The app didn\'t show a page.'));
+        }
+    };
+    window.addEventListener('message', onMessage);
+    signal?.addEventListener('abort', onAbort, { once: true });
+    frame.src = `${siteOrigin}/__moonsault_inspect__/`;
+    document.body.append(frame);
+});
+
+/**
  * Adds a preview to the start of each row of the app's lists. They stay empty
  * until `start` is called, since making them runs the app.
  *
@@ -319,10 +404,11 @@ document.addEventListener('moonsault:themechange', () => pictures.forEach(matchT
  * @param {{list: HTMLElement, parts: object[]}} options.components - The list, whose children are the rows, and
  *        the component of each row: `{ name, tag, route, module }`.
  * @param {{list: HTMLElement, parts: object[]}} options.pages - The same for pages.
+ * @param {string} [options.siteOrigin] - Origin serving the app (PORT) when different from this page.
  * @returns {{start: function(): void, stop: function(): void}} `start` makes the previews, the first time it's
  *          called; `stop` ends that, for when another app is chosen.
  */
-const makePreviews = ({ appPath, components, pages }) => {
+const makePreviews = ({ appPath, components, pages, siteOrigin }) => {
     const stopping = new AbortController();
     const places = new Map();
     for (const { list, parts } of [components, pages]) {
@@ -370,7 +456,11 @@ const makePreviews = ({ appPath, components, pages }) => {
                 place.querySelector('span').textContent = 'Loading…';
             });
             try {
-                await goThrough({ appPath, components: components.parts, pages: pages.parts, onPicture, signal: stopping.signal });
+                if (siteOrigin && siteOrigin !== window.location.origin) {
+                    await goThroughRemote({ siteOrigin, appPath, components: components.parts, pages: pages.parts, onPicture, signal: stopping.signal });
+                } else {
+                    await goThrough({ appPath, components: components.parts, pages: pages.parts, onPicture, signal: stopping.signal });
+                }
             } catch (err) {
                 if (!stopping.signal.aborted) {
                     console.warn('moonsault create: not every preview could be made.', err);
@@ -475,4 +565,4 @@ const showThemeSamples = async (list, names) => {
     });
 };
 
-export { makePreviews, showThemeSamples };
+export { goThrough, makePreviews, showThemeSamples };

@@ -60,18 +60,22 @@ c-launcher .launcher-app {
     background: transparent;
     box-shadow: none;
     color: inherit;
-    font-weight: normal;
     white-space: normal;
     font: inherit;
+    font-weight: normal;
     text-align: left;
     cursor: pointer;
 }
 
-c-launcher .launcher-app:hover,
-c-launcher .launcher-app:focus-visible {
+c-launcher .launcher-app:hover {
     background: var(--desktop-menu-hover);
     box-shadow: none;
-    outline: none;
+}
+
+c-launcher .launcher-app:focus-visible {
+    background: var(--desktop-menu-hover);
+    outline: 2px solid var(--m-focus);
+    outline-offset: -2px;
 }
 
 c-launcher .launcher-app img {

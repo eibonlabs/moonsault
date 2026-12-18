@@ -696,6 +696,67 @@ const testPage = (win) => {
 };
 
 /**
+ * Runs `testApp` inside the site origin's read-only inspector frame so the app
+ * never executes on `CREATE_PORT`.
+ *
+ * @param {string} siteOrigin - Origin serving the app (PORT).
+ * @param {string} appPath - App path on `siteOrigin`, e.g. `/apps/Todo/`.
+ * @param {object} [options]
+ * @param {function(string, number, number): void} [options.onPage]
+ * @param {AbortSignal} [options.signal]
+ * @returns {Promise<{problems: AccessibilityProblem[], errors: number, warnings: number, pages: string[], untested: string[], unsure: string[]}>}
+ */
+const testAppRemote = (siteOrigin, appPath, { onPage, signal } = {}) => new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+        reject(signal.reason);
+        return;
+    }
+    const id = `a11y-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const frame = makeFrame({ title: 'Accessibility test', ...FRAME });
+    Object.assign(frame.style, { position: 'fixed', top: '0', left: '0', opacity: '0', zIndex: '-1' });
+    const cleanup = () => {
+        window.removeEventListener('message', onMessage);
+        signal?.removeEventListener('abort', onAbort);
+        frame.remove();
+    };
+    const onAbort = () => {
+        try {
+            frame.contentWindow?.postMessage({ type: 'abort', id }, siteOrigin);
+        } catch {
+            // frame already gone
+        }
+        cleanup();
+        reject(signal.reason);
+    };
+    const onMessage = (event) => {
+        if (event.source !== frame.contentWindow || event.origin !== siteOrigin || !event.data || typeof event.data !== 'object') {
+            return;
+        }
+        const msg = event.data;
+        if (msg.type === 'moonsault:inspect:ready') {
+            frame.contentWindow.postMessage({ type: 'accessibility', id, appPath }, siteOrigin);
+            return;
+        }
+        if (msg.id !== id) {
+            return;
+        }
+        if (msg.type === 'page') {
+            onPage?.(msg.route, msg.index, msg.total);
+        } else if (msg.type === 'result') {
+            cleanup();
+            resolve(msg.result);
+        } else if (msg.type === 'error') {
+            cleanup();
+            reject(new Error(msg.message || 'The app couldn\'t be tested.'));
+        }
+    };
+    window.addEventListener('message', onMessage);
+    signal?.addEventListener('abort', onAbort, { once: true });
+    frame.src = `${siteOrigin}/__moonsault_inspect__/`;
+    document.body.append(frame);
+});
+
+/**
  * Tests every page of an app, in a frame that's taken away afterwards. The
  * app runs as it does for anyone who opens those pages, without parameters.
  *
@@ -704,13 +765,17 @@ const testPage = (win) => {
  * @param {function(string, number, number): void} [options.onPage] - Called before each page: its route,
  *        its number (from 1), and how many there are.
  * @param {AbortSignal} [options.signal] - Stops the test.
+ * @param {string} [options.siteOrigin] - Origin serving the app (PORT) when different from this page.
  * @returns {Promise<{problems: AccessibilityProblem[], errors: number, warnings: number, pages: string[], untested: string[], unsure: string[]}>}
  *          A problem found more than once (in a list, or a header on every page) is there once, with all
  *          of its `pages`. `untested` has the routes that didn't show their page, and `unsure` where the
  *          text is that has to be looked at.
  * @throws {Error} If the app doesn't open, or the test is stopped.
  */
-const testApp = async (appPath, { onPage, signal } = {}) => {
+const testApp = async (appPath, { onPage, signal, siteOrigin } = {}) => {
+    if (siteOrigin && siteOrigin !== window.location.origin) {
+        return testAppRemote(siteOrigin, appPath, { onPage, signal });
+    }
     const frame = makeFrame({ title: 'Accessibility test', ...FRAME });
     // in view, but not seen: browsers slow down frames that are out of view
     Object.assign(frame.style, { position: 'fixed', top: '0', left: '0', opacity: '0', zIndex: '-1' });

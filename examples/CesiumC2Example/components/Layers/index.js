@@ -10,13 +10,12 @@ customElements.define(componentName, class extends HTMLElement {
 
     // connect component
     connectedCallback() {
-        if (!buildComponent(html, css, this)) {
-            return;
-        }
-        const shown = layers();
-        for (const box of this.querySelectorAll('input[data-layer]')) {
-            box.checked = shown[box.dataset.layer];
-            box.addEventListener('change', () => setLayer(box.dataset.layer, box.checked));
+        if (buildComponent(html, css, this)) {
+            const shown = layers();
+            for (const box of this.querySelectorAll('input[data-layer]')) {
+                box.checked = shown[box.dataset.layer];
+                box.addEventListener('change', () => setLayer(box.dataset.layer, box.checked));
+            }
         }
         store.addEventListener('tick', this.showCounts);
         this.showCounts();

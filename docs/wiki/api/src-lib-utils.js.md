@@ -21,4 +21,6 @@ give `https://example.com/site/apps/TestApp/`.
 
 **Returns** `string`: The application's URL, ending in a forward slash.
 
-<sub>`src/lib/utils.js:17`</sub>
+**Throws** `TypeError`: If `appName` is not a valid application name.
+
+<sub>`src/lib/utils.js:18`</sub>

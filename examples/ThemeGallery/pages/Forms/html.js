@@ -115,8 +115,8 @@ const html = `
         </fieldset>
 
         <fieldset>
-            <legend data-localize="planLegend">Plan</legend>
-            <div class="choices" role="radiogroup">
+            <legend id="plan-legend" data-localize="planLegend">Plan</legend>
+            <div class="choices" role="radiogroup" aria-labelledby="plan-legend">
                 <label class="choice"><input type="radio" name="plan" value="free"> <span data-localize="planFree">Free</span></label>
                 <label class="choice"><input type="radio" name="plan" value="team" checked> <span data-localize="planTeam">Team</span></label>
                 <label class="choice"><input type="radio" name="plan" value="enterprise"> <span data-localize="planEnterprise">Enterprise</span></label>

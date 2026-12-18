@@ -1100,6 +1100,21 @@
             border-radius: var(--m-radius);
             background: var(--m-bg);
         }
+        #te-contrast .te-contrast-list {
+            margin: 4px 0 0;
+            padding-left: 18px;
+        }
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+            border: 0;
+        }
     </style>
 
 </head>
@@ -1107,6 +1122,7 @@
 <body>
     <m-site-bar></m-site-bar>
     <div id="main-container">
+        <h1 class="visually-hidden">moonsault create</h1>
         <div id="left-column">
             <nav id="apps-container" aria-labelledby="apps-heading">
                 <h2 id="apps-heading">Apps</h2>
@@ -1117,14 +1133,14 @@
                 </button>
                 <button id="createApp">Create a New App</button>
             </nav>
-            <details id="themes-container" aria-live="polite">
+            <details id="themes-container">
                 <summary><h3>Themes</h3> <span class="count" id="themes-count"></span></summary>
                 <div class="content">
                     <p class="default">For the whole site: people choose one in the theme switch.</p>
                     <ul id="themes"></ul>
-                    <p class="summary"></p>
+                    <p class="summary" aria-live="polite"></p>
                     <ul class="problems"></ul>
-                    <button id="createTheme" title="Makes src/assets/themes/NAME.css, starting from the Default theme's colours, and adds it to the theme switch.">Create a New Theme</button>
+                    <button id="createTheme" title="Makes src/assets/themes/NAME.css from any existing theme's colours, and adds it to the theme switch.">Create a New Theme</button>
                 </div>
             </details>
         </div>
@@ -1432,21 +1448,30 @@
             }
         };
 
-        /** Turns the preview's Back and Forward buttons on or off, for where it is in its history. */
+        /**
+         * Returns true when the preview runs on the separate site origin (`PORT`).
+         *
+         * @returns {boolean}
+         */
+        const isRemotePreview = () => Boolean(siteOrigin && siteOrigin !== window.location.origin);
+
+        /**
+         * Turns the preview's Back and Forward buttons on or off, for where it
+         * is in its history (reported via postMessage from the site-origin preview host).
+         */
         const updatePreviewTools = () => {
+            if (isRemotePreview()) {
+                document.querySelector('#previewBack').disabled = !model.previewCanGoBack;
+                document.querySelector('#previewForward').disabled = !model.previewCanGoForward;
+                return;
+            }
             const navigation = previewNavigation();
             document.querySelector('#previewBack').disabled = !navigation?.canGoBack;
             document.querySelector('#previewForward').disabled = !navigation?.canGoForward;
         };
 
-        /**
-         * Shows an address in the preview, in a new frame: the history of the
-         * app that was there before goes with the old one.
-         *
-         * @param {string} address - The app's address, or '' for nothing.
-         */
         let siteOrigin = '';
-        fetchJson('/create/api/site', { cache: 'no-store' }).then((info) => {
+        const siteOriginReady = fetchJson('/create/api/site', { cache: 'no-store' }).then((info) => {
             if (info?.origin) {
                 siteOrigin = info.origin;
                 const viewApp = document.querySelector('#viewApp');
@@ -1454,34 +1479,75 @@
                     viewApp.href = `${siteOrigin}${model.previewAddress}`;
                 }
             }
+            return siteOrigin;
         });
 
-        const showInPreview = (address) => {
+        /**
+         * Shows an address in the preview, in a new frame: the history of the
+         * app that was there before goes with the old one. Loads the app on the
+         * site origin (`PORT`) via the read-only preview host so it never runs
+         * same-origin with `/create/api/*` while keeping Back/Forward/Reload working.
+         *
+         * @param {string} address - The app's address path, or '' for nothing.
+         */
+        const showInPreview = async (address) => {
+            const origin = siteOrigin || await siteOriginReady;
+            const fullUrl = address && origin ? `${origin}${address}` : address;
+            const title = model.selectedApp ? `${model.selectedApp} preview` : 'App preview';
+            const frameSrc = address && origin && origin !== window.location.origin
+                ? `${origin}/__moonsault_inspect__/preview.html?app=${encodeURIComponent(address)}&title=${encodeURIComponent(title)}`
+                : fullUrl;
             const old = document.querySelector('#preview');
             const frame = old.cloneNode();
-            frame.setAttribute('src', address);
-            frame.addEventListener('load', () => {
-                updatePreviewTools();
-                // an app's pages change without loading anything
-                previewNavigation()?.addEventListener('currententrychange', updatePreviewTools);
-            });
+            frame.title = title;
+            frame.dataset.hash = '';
+            frame.setAttribute('src', frameSrc);
+            model.previewCanGoBack = false;
+            model.previewCanGoForward = false;
+            if (!isRemotePreview()) {
+                frame.addEventListener('load', () => {
+                    updatePreviewTools();
+                    // an app's pages change without loading anything
+                    previewNavigation()?.addEventListener('currententrychange', updatePreviewTools);
+                });
+            }
             old.replaceWith(frame);
             model.previewAddress = address;
-            document.querySelector('#viewApp').href = address && siteOrigin ? `${siteOrigin}${address}` : address;
+            document.querySelector('#viewApp').href = fullUrl;
             document.querySelector('#preview-tools').classList.toggle('show', address !== '');
             updatePreviewTools();
         };
 
         /**
          * Registers the click listeners on the preview's Back, Forward, and
-         * Reload buttons. Back and Forward are left out in browsers without
-         * the Navigation API.
+         * Reload buttons, and receives navigation state from the site-origin
+         * preview host. Back and Forward are left out in browsers without the
+         * Navigation API.
          */
         const previewToolsHandler = () => {
+            window.addEventListener('message', (event) => {
+                const frame = document.querySelector('#preview');
+                if (!frame || event.source !== frame.contentWindow || !siteOrigin || event.origin !== siteOrigin) {
+                    return;
+                }
+                if (event.data?.type === 'moonsault:preview:state') {
+                    model.previewCanGoBack = Boolean(event.data.canGoBack);
+                    model.previewCanGoForward = Boolean(event.data.canGoForward);
+                    frame.dataset.hash = typeof event.data.hash === 'string' ? event.data.hash : '';
+                    updatePreviewTools();
+                }
+            });
             for (const [id, direction] of [['previewBack', 'back'], ['previewForward', 'forward']]) {
                 const button = document.querySelector(`#${id}`);
                 button.hidden = !('navigation' in window);
                 button.addEventListener('click', () => {
+                    if (isRemotePreview()) {
+                        document.querySelector('#preview')?.contentWindow?.postMessage(
+                            { type: 'moonsault:preview:command', command: direction },
+                            siteOrigin,
+                        );
+                        return;
+                    }
                     const going = previewNavigation()?.[direction]();
                     // they reject when the app goes somewhere else meanwhile
                     going?.committed.catch(() => {});
@@ -1489,6 +1555,13 @@
                 });
             }
             document.querySelector('#previewReload').addEventListener('click', () => {
+                if (isRemotePreview()) {
+                    document.querySelector('#preview')?.contentWindow?.postMessage(
+                        { type: 'moonsault:preview:command', command: 'reload' },
+                        siteOrigin,
+                    );
+                    return;
+                }
                 try {
                     document.querySelector('#preview').contentWindow.location.reload();
                 } catch {
@@ -1513,8 +1586,8 @@
 
             // a new app is built in the background, so wait (up to 15s) until it exists
             for (let attempt = 0; attempt < 30; attempt += 1) {
-                const response = await fetch(`${appPath}app.js`, { method: 'HEAD', cache: 'no-store' });
-                if (response.ok) {
+                const ready = await fetchJson(`/create/api/${encodeURIComponent(app)}/ready`, { cache: 'no-store' });
+                if (ready?.ready) {
                     break;
                 }
                 await new Promise((resolve) => setTimeout(resolve, 500));
@@ -1522,7 +1595,7 @@
 
             // only show it if the same app is still selected
             if (model.selectedApp === app) {
-                showInPreview(appPath);
+                await showInPreview(appPath);
             }
         }
 
@@ -1581,7 +1654,7 @@
             summary.textContent = `Checking ${app}...`;
             summary.className = 'summary';
             list.replaceChildren();
-            const response = await (await fetch(`/create/api/${app}/check`, { cache: 'no-store' })).json();
+            const response = await fetchJson(`/create/api/${app}/check`, { cache: 'no-store' });
             if (model.selectedApp !== app) {
                 return;
             }
@@ -1659,9 +1732,11 @@
             summary.textContent = `Opening ${app}...`;
             let result;
             try {
+                const origin = siteOrigin || await siteOriginReady;
                 const { testApp } = await import('/create/accessibility.js');
                 result = await testApp(`/apps/${encodeURIComponent(app)}/`, {
                     signal: test.signal,
+                    siteOrigin: origin,
                     onPage: (route, number, total) => {
                         summary.textContent = `Testing page ${number} of ${total}: ${route}`;
                     },
@@ -1738,7 +1813,7 @@
             const app = model.selectedApp;
             const button = document.querySelector('#updateDesktop');
             button.hidden = true;
-            const response = await (await fetch(`/create/api/${app}/desktop`, { cache: 'no-store' })).json();
+            const response = await fetchJson(`/create/api/${app}/desktop`, { cache: 'no-store' });
             if (model.selectedApp === app && response.data === true) {
                 button.hidden = false;
             }
@@ -1908,7 +1983,7 @@
         const showService = async () => {
             const app = model.selectedApp;
             const panel = document.querySelector('#service');
-            const response = await (await fetch(`/create/api/${app}/service`, { cache: 'no-store' })).json();
+            const response = await fetchJson(`/create/api/${app}/service`, { cache: 'no-store' });
             if (model.selectedApp !== app) {
                 return;
             }
@@ -1992,7 +2067,7 @@
          * @returns {Promise<void>}
          */
         const createApp = async (appName, demo, desktop) => {
-            const request = await fetch('/create/api/apps', {
+            const response = await fetchJson('/create/api/apps', {
                 method: "post",
                 headers: {
                     'Accept': 'application/json',
@@ -2004,7 +2079,6 @@
                     desktop: desktop
                 })
             });
-            const response = await request.json();
             await showResult(response, 'App created', 'The app wasn\'t created');
             if (response.status === 200) {
                 model.selectedApp = response.data;
@@ -2142,7 +2216,7 @@
             if (csp) {
                 parts.push(makeElement('p', 'text', `If your site sends a Content Security Policy, this app needs: ${csp}`));
             }
-            parts.push(makeElement('p', 'text', `${check.problems.length === 0 ? 'It follows the moonsault rules.' : `Check: ${check.errors} error(s), ${check.warnings} warning(s).`}${outside ? ' Its text in localization.js is checked once it\'s installed.' : ''}`));
+            parts.push(makeElement('p', 'text', check.problems.length === 0 ? 'It follows the moonsault rules.' : `Check: ${check.errors} error(s), ${check.warnings} warning(s).`));
             if (check.problems.length > 0) {
                 const list = makeElement('ul', 'problems');
                 list.append(...check.problems.map((problem) => makeElement('li', '', `${problem.severity}: ${problem.file}${problem.line ? `:${problem.line}` : ''}: ${problem.message}`)));
@@ -2353,8 +2427,9 @@
                 }));
                 document.querySelector(`#${list.id}-count`).textContent = parts.length;
             }
+            const origin = siteOrigin || await siteOriginReady;
             model.previews?.stop(); // asked for twice at once
-            model.previews = makePreviews({ appPath, components, pages });
+            model.previews = makePreviews({ appPath, components, pages, siteOrigin: origin });
             startPreviews();
         };
 
@@ -2380,7 +2455,7 @@
          * @returns {Promise<void>}
          */
         const createComponent = async (componentName) => {
-            const request = await fetch(`/create/api/${model.selectedApp}/components`, {
+            const response = await fetchJson(`/create/api/${model.selectedApp}/components`, {
                 method: "post",
                 headers: {
                     'Accept': 'application/json',
@@ -2390,7 +2465,6 @@
                     name: componentName
                 })
             });
-            const response = await request.json();
             await showResult(response, 'Component created', 'The component wasn\'t created');
             if (response.status === 200) {
                 showParts();
@@ -2420,7 +2494,7 @@
          * @returns {Promise<void>}
          */
         const createPage = async (pageName) => {
-            const request = await fetch(`/create/api/${model.selectedApp}/pages`, {
+            const response = await fetchJson(`/create/api/${model.selectedApp}/pages`, {
                 method: "post",
                 headers: {
                     'Accept': 'application/json',
@@ -2430,7 +2504,6 @@
                     name: pageName
                 })
             });
-            const response = await request.json();
             await showResult(response, 'Page created', 'The page wasn\'t created');
             if (response.status === 200) {
                 showParts();
@@ -2484,19 +2557,22 @@
                 title: 'Create a theme',
                 text: 'A theme for the whole site. NightOps makes src/assets/themes/night-ops.css, and adds it to the theme switch.',
                 fill: (form) => {
-                    const nameLabel = document.createElement('label');
-                    nameLabel.textContent = 'Theme name';
+                    const nameLabel = makeElement('label', 'field');
+                    nameLabel.append(makeElement('span', '', 'Theme name'));
                     nameField = document.createElement('input');
                     nameField.type = 'text';
                     nameField.required = true;
+                    nameField.autofocus = true;
+                    nameField.autocomplete = 'off';
+                    nameField.spellcheck = false;
                     nameField.pattern = NAME_PATTERN;
                     nameField.placeholder = 'NightOps';
                     nameField.title = 'Start with a letter, then letters and numbers (e.g. NightOps).';
-                    nameLabel.append(nameField);
+                    nameLabel.append(nameField, makeElement('span', 'hint', 'Start with a letter, then letters and numbers (e.g. NightOps).'));
                     form.append(nameLabel);
                     if (allowBase && model.themes?.length) {
-                        const baseLabel = document.createElement('label');
-                        baseLabel.textContent = 'Start from';
+                        const baseLabel = makeElement('label', 'field');
+                        baseLabel.append(makeElement('span', '', 'Start from'));
                         baseField = document.createElement('select');
                         for (const theme of model.themes) {
                             const opt = document.createElement('option');
@@ -2542,7 +2618,10 @@
                         return chosen ? chosen.name : null;
                     },
                     showResult,
-                    onThemesChanged: () => getThemes(),
+                    onThemesChanged: async () => {
+                        await getThemes();
+                        await import('/lib/theme.js').then(({ reloadThemes }) => reloadThemes()).catch(() => {});
+                    },
                     onClose: () => showApps(),
                 });
             }
@@ -2623,13 +2702,14 @@
                 if (!chosen || !chosen.name) {
                     return;
                 }
-                const response = await (await fetch('/create/api/themes', {
+                const response = await fetchJson('/create/api/themes', {
                     method: 'post',
                     headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
                     body: JSON.stringify(chosen),
-                })).json();
+                });
                 await showResult(response, 'Theme created', 'The theme wasn\'t created');
                 await getThemes();
+                await import('/lib/theme.js').then(({ reloadThemes }) => reloadThemes()).catch(() => {});
                 if (response.status === 200 && response.data?.name) {
                     await openThemeEditor(response.data.name);
                 }

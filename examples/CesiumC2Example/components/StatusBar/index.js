@@ -10,27 +10,26 @@ customElements.define(componentName, class extends HTMLElement {
 
     // connect component
     connectedCallback() {
-        if (!buildComponent(html, css, this)) {
-            return;
-        }
-        this.clock = this.querySelector('.clock-time');
-        this.cursor = this.querySelector('.cursor-position');
-        this.pauseButton = this.querySelector('.pause');
-        this.modeButton = this.querySelector('.mode');
+        if (buildComponent(html, css, this)) {
+            this.clock = this.querySelector('.clock-time');
+            this.cursor = this.querySelector('.cursor-position');
+            this.pauseButton = this.querySelector('.pause');
+            this.modeButton = this.querySelector('.mode');
 
-        this.pauseButton.addEventListener('click', () => (isRunning() ? pause() : start()));
-        this.querySelector('.reset-panels').addEventListener('click', () => moonsault.getComponent('p-operations')?.resetPanels());
-        this.querySelector('.home').addEventListener('click', () => moonsault.getComponent('c-globe')?.home());
-        this.modeButton.addEventListener('click', () => {
-            const globe = moonsault.getComponent('c-globe');
-            if (!globe?.widget) {
-                return;
-            }
-            // the button names the view it switches to
-            const to2D = !globe.is2D;
-            globe.toggleMode();
-            this.modeButton.textContent = text(to2D ? 'view3D' : 'view2D');
-        });
+            this.pauseButton.addEventListener('click', () => (isRunning() ? pause() : start()));
+            this.querySelector('.reset-panels').addEventListener('click', () => moonsault.getComponent('p-operations')?.resetPanels());
+            this.querySelector('.home').addEventListener('click', () => moonsault.getComponent('c-globe')?.home());
+            this.modeButton.addEventListener('click', () => {
+                const globe = moonsault.getComponent('c-globe');
+                if (!globe?.widget) {
+                    return;
+                }
+                // the button names the view it switches to
+                const to2D = !globe.is2D;
+                globe.toggleMode();
+                this.modeButton.textContent = text(to2D ? 'view3D' : 'view2D');
+            });
+        }
 
         store.addEventListener('tick', this.showCounts);
         store.addEventListener('event', this.showCounts);
@@ -38,6 +37,7 @@ customElements.define(componentName, class extends HTMLElement {
         document.addEventListener('c2-cursor', this.showCursor);
         // the view buttons work once there's a globe
         document.addEventListener('c2-globe-ready', this.enableView);
+        clearInterval(this.timer);
         this.timer = setInterval(this.showClock, 1000);
         this.showClock();
         this.showCounts();

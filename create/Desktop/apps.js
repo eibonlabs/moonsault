@@ -49,7 +49,12 @@ const remoteApps = () => (moonsault.config.remoteApps || [])
     .map((app) => {
         let url;
         try {
-            url = new URL(app.url, location.href).href;
+            const parsed = new URL(app.url, location.href);
+            if (!['http:', 'https:'].includes(parsed.protocol)) {
+                console.warn(`Desktop: ignoring remote app "${app.name}" with disallowed protocol "${parsed.protocol}".`);
+                return null;
+            }
+            url = parsed.href;
         } catch {
             console.warn(`Desktop: ignoring remote app "${app.name}" with invalid URL.`);
             return null;

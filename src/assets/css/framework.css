@@ -1,7 +1,5 @@
 /* the look shared by every app on the site: the theme's colours, type, and
-   spacing (theme.css), how HTML elements look with them (base.css), and the
-   welcome screen. Apps link this before their own app.css, which can change
-   anything here */
+   spacing (theme.css), and how HTML elements look with them (base.css). Apps
+   link this before their own app.css, which can change anything here */
 @import 'theme.css';
 @import 'base.css';
-@import 'noAppError.css';

@@ -110,7 +110,8 @@ const preloadTargets = (srcDir) => {
     // the site's index.html loads the default app (<body data-app="...">)
     const siteIndex = path.join(srcDir, 'index.html');
     if (fs.existsSync(siteIndex)) {
-        const defaultApp = /<body[^>]*\bdata-app\s*=\s*["']([^"'/\\]+)["']/i.exec(fs.readFileSync(siteIndex, 'utf8'));
+        const html = fs.readFileSync(siteIndex, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+        const defaultApp = /<body[^>]*\bdata-app\s*=\s*["']([^"'/\\]+)["']/i.exec(html);
         if (defaultApp) {
             targets.set('index.html', path.join(appsDir, defaultApp[1], 'app.js'));
         }
@@ -209,10 +210,11 @@ const buildSite = async ({ srcDir = config.SRC_DIR, publicDir = config.PUBLIC_DI
     return { copied, removed };
 };
 
-/** URL used to ask the dev server whether moonsault create is copying an app. */
-const copyingHost = process.env.HOST && !['0.0.0.0', '::'].includes(process.env.HOST) ? process.env.HOST : '127.0.0.1';
+const rawCopyingHost = process.env.HOST && !['0.0.0.0', '::'].includes(process.env.HOST) ? process.env.HOST : '127.0.0.1';
+const copyingHost = rawCopyingHost.includes(':') && !rawCopyingHost.startsWith('[') ? `[${rawCopyingHost}]` : rawCopyingHost;
 const sitePort = Number(process.env.PORT) || 8080;
 const createPort = Number(process.env.CREATE_PORT) || (sitePort === 8080 ? 8081 : sitePort + 2);
+/** URL used to ask the dev server whether moonsault create is copying an app. */
 const COPYING_URL = `http://${copyingHost}:${createPort}/create/api/apps/copying`;
 
 /**

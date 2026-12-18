@@ -15,9 +15,16 @@ Settings come from environment variables or `.env.local` / `.env`
 
 ## Inside the module
 
+### `VALID_HOST`
+
+Valid hostname (DNS label sequence) or IPv4/IPv6 literal for Host headers.
+
+<sub>`server/server.js:54`</sub>
+
 ### `hostNameFrom(header)`
 
-Extracts the lowercase hostname from a Host header (handles IPv6 brackets).
+Extracts and validates the lowercase hostname from a Host header (handles IPv6 brackets).
+Returns an empty string if the header is missing or malformed.
 
 | Parameter | Type | Description |
 | --- | --- | --- |
@@ -25,7 +32,20 @@ Extracts the lowercase hostname from a Host header (handles IPv6 brackets).
 
 **Returns** `string`
 
-<sub>`server/server.js:58`</sub>
+<sub>`server/server.js:63`</sub>
+
+### `normalizedHostHeader(header)`
+
+Normalizes a `Host` header value (stripping default HTTP port `:80`) so it
+matches `new URL(origin).host` consistently.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `header` | `string` |  |
+
+**Returns** `string`
+
+<sub>`server/server.js:96`</sub>
 
 ### `canonicalPath(requestPath)`
 
@@ -38,7 +58,7 @@ characters (`%61`) or repeated slashes (`//`) cannot bypass guards.
 
 **Returns** `string\|null`: Normalized path, or null on malformed encoding.
 
-<sub>`server/server.js:74`</sub>
+<sub>`server/server.js:111`</sub>
 
 ### `originForPort(req, targetPort)`
 
@@ -51,7 +71,7 @@ Builds the origin URL for another port on the same host the client used.
 
 **Returns** `string`
 
-<sub>`server/server.js:89`</sub>
+<sub>`server/server.js:126`</sub>
 
 ### `applySecurityMiddleware(targetApp)`
 
@@ -62,7 +82,7 @@ path blocking to a server instance.
 | --- | --- | --- |
 | `targetApp` | `object` |  |
 
-<sub>`server/server.js:104`</sub>
+<sub>`server/server.js:141`</sub>
 
 ### `queryOf(req)`
 
@@ -74,7 +94,7 @@ Extracts the query string (including `?`) from a request URL, if present.
 
 **Returns** `string`: The query string or an empty string.
 
-<sub>`server/server.js:183`</sub>
+<sub>`server/server.js:244`</sub>
 
 ### `redirectToCreate(req, res)`
 
@@ -85,7 +105,7 @@ Redirects requests for moonsault create on the site port to `CREATE_PORT`.
 | `req` | `object` | Incoming HTTP request. |
 | `res` | `object` | Outgoing HTTP response. |
 
-<sub>`server/server.js:194`</sub>
+<sub>`server/server.js:255`</sub>
 
 ### `listenOn(targetApp, listenPort, [onListening])`
 
@@ -99,4 +119,4 @@ Starts listening on a port and exits with a helpful message on EADDRINUSE.
 
 **Returns** `object`: The HTTP server.
 
-<sub>`server/server.js:249`</sub>
+<sub>`server/server.js:319`</sub>

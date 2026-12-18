@@ -41,7 +41,7 @@ An app with an `api/services.js` has a [backend service](Backend-Services.md), w
 
 [Starting and Stopping Services](Backend-Services.md#starting-and-stopping-services) has the rest, including the `stop` function for services that use timers or connections.
 
-Services only run on moonsault's development server. If you [deploy](Deployment.md) the site as static files, an installed app needs the same endpoints from your real backend, like any other app.
+If you [deploy](Deployment.md) the site as static files to another web server, an installed app needs the same endpoints from your real backend, like any other app. To run moonsault's Node.js backend services in production alongside `public/`, use `npm run start:prod`.
 
 ## Installing from Your Own Folders
 

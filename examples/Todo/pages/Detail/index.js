@@ -25,30 +25,51 @@ customElements.define(componentName, class extends HTMLElement {
     async load() {
         const id = moonsault.params.id;
         const form = this.querySelector('form.edit');
+        const loading = this.querySelector('.loading');
+        const errorEl = this.querySelector('.detail-error');
         this.querySelector('.saved').hidden = true;
+        errorEl.hidden = true;
+        loading.hidden = false;
 
         try {
-            this.#todo = await todoStore.get(id);
-        } catch {
-            this.#todo = null;
-        }
+            try {
+                this.#todo = await todoStore.get(id);
+            } catch {
+                this.#todo = null;
+            }
+            if (!this.isConnected || moonsault.params.id !== id) {
+                return;
+            }
 
-        this.querySelector('.not-found').hidden = this.#todo !== null;
-        form.hidden = this.#todo === null;
+            this.querySelector('.not-found').hidden = this.#todo !== null;
+            form.hidden = this.#todo === null;
 
-        if (this.#todo) {
-            this.#form.title = this.#todo.title;
-            this.#form.done = this.#todo.done;
-        }
+            if (this.#todo) {
+                this.#form.title = this.#todo.title;
+                this.#form.done = this.#todo.done;
+            }
 
-        // link to the next todo with a plain link
-        const todos = await todoStore.list();
-        const index = todos.findIndex((todo) => this.#todo && todo.id === this.#todo.id);
-        const next = todos[(index + 1) % todos.length];
-        const nextLink = this.querySelector('.next');
-        nextLink.hidden = !next;
-        if (next) {
-            nextLink.setAttribute('href', `#/detail?id=${next.id}`);
+            // link to the next todo with a plain link
+            const todos = await todoStore.list();
+            if (!this.isConnected || moonsault.params.id !== id) {
+                return;
+            }
+            const index = todos.findIndex((todo) => this.#todo && todo.id === this.#todo.id);
+            const next = todos[(index + 1) % todos.length];
+            const nextLink = this.querySelector('.next');
+            nextLink.hidden = !next;
+            if (next) {
+                nextLink.setAttribute('href', `#/detail?id=${next.id}`);
+            }
+        } catch (err) {
+            if (this.isConnected) {
+                errorEl.textContent = err.message || moonsault.localization[moonsault.language]?.errorMessage || 'Could not load todo.';
+                errorEl.hidden = false;
+            }
+        } finally {
+            if (this.isConnected) {
+                loading.hidden = true;
+            }
         }
     }
 
@@ -67,8 +88,15 @@ customElements.define(componentName, class extends HTMLElement {
 
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
-            await todoStore.update(this.#todo.id, { title: this.#form.title, done: this.#form.done });
-            this.querySelector('.saved').hidden = false;
+            const errorEl = this.querySelector('.detail-error');
+            errorEl.hidden = true;
+            try {
+                await todoStore.update(this.#todo.id, { title: this.#form.title, done: this.#form.done });
+                this.querySelector('.saved').hidden = false;
+            } catch (err) {
+                errorEl.textContent = err.message || moonsault.localization[moonsault.language]?.errorMessage || 'Could not save todo.';
+                errorEl.hidden = false;
+            }
         });
 
         this.load();

@@ -52,10 +52,15 @@ customElements.define(componentName, class extends HTMLElement {
     async #load() {
         try {
             await notesStore.load();
+            if (!this.isConnected) {
+                return;
+            }
             this.showNote();
         } catch (err) {
             console.error('Notes: the notes could not be loaded.', err);
-            moonsault.getComponent('c-note-list').showError(err.status === 404 ? 'noService' : 'loadFailed');
+            if (this.isConnected) {
+                moonsault.getComponent('c-note-list')?.showError(err.status === 404 ? 'noService' : 'loadFailed');
+            }
         }
     }
 });

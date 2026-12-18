@@ -16,5 +16,6 @@ calling `start` on the apps, components, pages, themes, check, and install servi
 | `app` | `object` | the server's app, for registering routes (see the Backend Services wiki page) |
 | `options` | `object` |  |
 | `options.services` | `object` | runs the apps' backend services (server/app-services.js) |
+| `options.siteDir` (optional) | `string` | the directory served to browsers (`public/` or `src/`) |
 
-<sub>`create/create/api/services.js:21`</sub>
+<sub>`create/create/api/services.js:22`</sub>

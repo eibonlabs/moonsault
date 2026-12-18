@@ -32,7 +32,7 @@ property is updated (and so are the other targets).
 | `initialValue` | `*` | Initial value to set on the model. |
 | `targets` | `...(HTMLElement\|Function\|Array)` | One or more elements or callbacks (or an array of them). |
 
-**Returns** `function(): void`: A function that detaches the binding's form-field listeners.
+**Returns** `function(): void`: A function that detaches the binding's form-field listeners and releases its targets.
 
 **Throws** `TypeError`: If context isn't an object, or propName isn't a non-empty string.
 

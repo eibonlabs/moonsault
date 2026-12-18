@@ -363,6 +363,7 @@ test('server --prod serves public/ and app services without /create or /api/docs
 
         assert.equal((await fetch(`http://127.0.0.1:${port}/create`, { redirect: 'manual' })).status, 404);
         assert.equal((await fetch(`http://127.0.0.1:${port}/create/`, { redirect: 'manual' })).status, 404);
+        assert.equal((await fetch(`http://127.0.0.1:${port}/apps/`, { redirect: 'manual' })).status, 404);
         assert.equal((await fetch(`http://127.0.0.1:${port}/api/docs/`)).status, 404);
         await assert.rejects(() => fetch(`http://127.0.0.1:${createPort}/create/`));
     } finally {
@@ -404,8 +405,85 @@ test('server dev mode isolates /create on CREATE_PORT and preserves query string
             body: JSON.stringify({ name: 'EvilApp' }),
         });
         assert.equal(crossOriginPost.status, 403);
+        // Apps and app services are never served on CREATE_PORT
+        assert.equal((await fetch(`http://127.0.0.1:${createPort}/apps/Todo/index.html`)).status, 404);
+        assert.equal((await fetch(`http://127.0.0.1:${createPort}/apps/Todo/api/todos`)).status, 404);
     } finally {
         proc.kill();
         await new Promise((resolve) => proc.once('exit', resolve));
     }
+});
+
+test('audit regressions: colons in API routes, NTFS trailing dots, theme CSS injection, HTML checks, template braces, and unbind release', async () => {
+    // 1. Valid API routes with colons are allowed; NTFS trailing dots/spaces & ADS are blocked
+    assert.equal(isServerOnlyRequest('/apps/MyApp/api/events/2026-12-18T12:00:00Z'), false);
+    assert.equal(isServerOnlyRequest('/apps/Todo/api/services.js.'), true);
+    assert.equal(isServerOnlyRequest('/apps/Todo/api/services.js%20'), true);
+    assert.equal(isServerOnlyRequest('/apps/Todo/api./services.js'), true);
+    assert.equal(isServerOnlyRequest('/apps/Todo/data./secret.json'), true);
+    assert.equal(isServerOnlyRequest('/apps/Todo/api/services.js::$DATA'), true);
+
+    // 2. Theme CSS injection / remote url() is rejected before writing
+    const themesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'moonsault-theme-sec-'));
+    try {
+        fs.writeFileSync(path.join(themesDir, 'themes.js'), "const themes = [\n    { name: 'default', label: 'Default' },\n];\nconst defaultTheme = 'default';\nexport { themes, defaultTheme };\n");
+        const defaultCss = path.resolve('src/assets/css/theme.css');
+        await assert.rejects(
+            () => createTheme('BadTheme', {
+                themesDir,
+                defaultCss,
+                values: { light: { '--m-bg': '#fff; } body { background: red; } :root { --x: 0' }, dark: { '--m-bg': '#000' } },
+            }),
+            /valid CSS/,
+        );
+        await assert.rejects(
+            () => createTheme('RemoteTheme', {
+                themesDir,
+                defaultCss,
+                values: { light: { '--m-backdrop': 'url(https://evil.example/bg.png)' }, dark: { '--m-backdrop': '#000' } },
+            }),
+            /valid CSS/,
+        );
+        assert.equal(fs.existsSync(path.join(themesDir, 'bad-theme.css')), false);
+        assert.equal(fs.existsSync(path.join(themesDir, 'remote-theme.css')), false);
+    } finally {
+        fs.rmSync(themesDir, { recursive: true, force: true });
+    }
+
+    // 3. checkApp catches component index.html CSP violations, root index.html remote scripts/on*, and missing localization binding
+    const appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'moonsault-html-check-'));
+    try {
+        fs.cpSync(path.resolve('create/Template'), appDir, { recursive: true });
+        fs.writeFileSync(path.join(appDir, 'index.html'), fs.readFileSync(path.join(appDir, 'index.html'), 'utf8')
+            .replaceAll('TemplateApplication', 'HtmlCheck')
+            .replace('</head>', '<script src="https://evil.example/a.js"></script></head>')
+            .replace('<body ', '<body onload="bad()" '));
+        fs.writeFileSync(path.join(appDir, 'localization.js'), 'const other = { en: {} }; export { other };');
+        fs.mkdirSync(path.join(appDir, 'components/Widget'), { recursive: true });
+        fs.writeFileSync(path.join(appDir, 'components/Widget/index.js'), "import { buildComponent } from '../../../../lib/moonsault.js';\ncustomElements.define('c-widget', class extends HTMLElement { connectedCallback() { if (!buildComponent('', '', this)) { return; } } });\n");
+        fs.writeFileSync(path.join(appDir, 'components/Widget/index.html'), '<button onclick="hack()">x</button>');
+        fs.writeFileSync(path.join(appDir, 'components/Widget/index.css'), 'c-widget { display: block; }');
+        const result = await checkApp(appDir, { appName: 'HtmlCheck' });
+        const keys = result.problems.map((p) => `${p.rule}:${p.file}`);
+        assert.ok(keys.includes('inline-event-handler:components/Widget/index.html'));
+        assert.ok(keys.includes('inline-event-handler:index.html'));
+        assert.ok(keys.includes('remote-import:index.html'));
+        assert.ok(keys.includes('localization:localization.js'));
+    } finally {
+        fs.rmSync(appDir, { recursive: true, force: true });
+    }
+
+    // 4. module-graph handles quoted braces inside template interpolations
+    const code = stripComments("const s = `${obj['}']}`;\nimport './real.js';\n");
+    assert.deepEqual(findImports(code).map((i) => i.specifier), ['./real.js']);
+
+    // 5. bind() cleanup stops calling detached callbacks on future updates
+    const { bind } = await import('../../src/lib/bind.js');
+    const model = {};
+    const seen = [];
+    const unbind = bind(model, 'count', 1, (v) => seen.push(v));
+    model.count = 2;
+    unbind();
+    model.count = 3;
+    assert.deepEqual(seen, [1, 2]);
 });

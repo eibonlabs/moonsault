@@ -6,6 +6,8 @@ import css from './css.js';
 
 customElements.define(componentName, class extends HTMLElement {
 
+    #busyTimer = null;
+
     #text(key) {
         return moonsault.localization[moonsault.language][key];
     }
@@ -53,7 +55,12 @@ customElements.define(componentName, class extends HTMLElement {
             busy.disabled = true;
             busy.setAttribute('aria-busy', 'true');
             label.textContent = this.#text('saving');
-            setTimeout(() => {
+            clearTimeout(this.#busyTimer);
+            this.#busyTimer = setTimeout(() => {
+                this.#busyTimer = null;
+                if (!this.isConnected) {
+                    return;
+                }
                 busy.disabled = false;
                 busy.removeAttribute('aria-busy');
                 label.textContent = this.#text('saveChanges');
@@ -65,5 +72,10 @@ customElements.define(componentName, class extends HTMLElement {
             event.preventDefault();
             this.#pressed(event.submitter);
         });
+    }
+
+    disconnectedCallback() {
+        clearTimeout(this.#busyTimer);
+        this.#busyTimer = null;
     }
 });

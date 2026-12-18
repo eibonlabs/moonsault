@@ -49,7 +49,7 @@ const GROUPS = [
     {
         title: 'Create tool',
         intro: 'moonsault create: the command line (`node create`), its menu, and the services behind the page at `/create`, the checker (Node.js), and the accessibility test and the previews (in the browser).',
-        files: ['create/commands.js', 'create/index.js', 'create/create/api/services.js', 'create/create/accessibility.js', 'create/create/previews.js', 'create/create/app-frame.js', 'create/create/theme-editor.js'],
+        files: ['create/commands.js', 'create/index.js', 'create/create/api/services.js', 'create/create/accessibility.js', 'create/create/previews.js', 'create/create/app-frame.js', 'create/create/inspect.js', 'create/create/preview.js', 'create/create/theme-editor.js'],
         dirs: ['create/create/api/services'],
     },
 ];

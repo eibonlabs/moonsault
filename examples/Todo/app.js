@@ -28,6 +28,6 @@ setupApp({
     layout: `
     <c-header></c-header>
     <c-todo-stats></c-todo-stats>
-    <div id="page"></div>
+    <main id="page"></main>
     <c-footer></c-footer>`
 });

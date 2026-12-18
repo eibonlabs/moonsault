@@ -70,7 +70,7 @@ endpoints and no comment problems are left out.
 
 **Returns** `{apps: object[]}`: Each app from readApp, in order of name.
 
-<sub>`server/api-docs.js:184`</sub>
+<sub>`server/api-docs.js:197`</sub>
 
 ### `toOpenApi(endpoints, origin)`
 
@@ -83,7 +83,7 @@ The endpoints as an OpenAPI 3.1 document, for tools that read one.
 
 **Returns** `object`
 
-<sub>`server/api-docs.js:224`</sub>
+<sub>`server/api-docs.js:237`</sub>
 
 ### `start(app, options)`
 
@@ -95,7 +95,7 @@ Serves the API explorer at `/api/docs/`.
 | `options` | `object` |  |
 | `options.appsDirectory` | `string` | The folder that holds the apps (src/apps): their services always run from there. |
 
-<sub>`server/api-docs.js:296`</sub>
+<sub>`server/api-docs.js:309`</sub>
 
 ## Inside the module
 
@@ -141,4 +141,4 @@ A type as an OpenAPI schema.
 
 **Returns** `object`
 
-<sub>`server/api-docs.js:204`</sub>
+<sub>`server/api-docs.js:217`</sub>

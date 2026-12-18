@@ -43,7 +43,7 @@ than `@media` and `@layer`, and statements like `@import`, are listed as
 
 **Returns** `{rules: Array<{selector: string, media: string\|null, declarations: Array<{name: string, value: string, line: number}>, line: number}>, atRules: Array<{text: string, line: number}>}`
 
-<sub>`create/create/api/services/check-themes.js:76`</sub>
+<sub>`create/create/api/services/check-themes.js:82`</sub>
 
 ### `normalizeSelector(selector)`
 
@@ -55,7 +55,7 @@ A selector without spaces, with double quotes, to compare.
 
 **Returns** `string`
 
-<sub>`create/create/api/services/check-themes.js:153`</sub>
+<sub>`create/create/api/services/check-themes.js:159`</sub>
 
 ### `toMap(declarations)`
 
@@ -67,7 +67,7 @@ Turns a list of declarations into a map of name to value (the last wins).
 
 **Returns** `Map<string, string>`
 
-<sub>`create/create/api/services/check-themes.js:161`</sub>
+<sub>`create/create/api/services/check-themes.js:167`</sub>
 
 ### `readDefaultTheme(source)`
 
@@ -80,7 +80,7 @@ in both modes, and those of light and dark mode.
 
 **Returns** `{shared: Map<string, string>, light: Map<string, string>, dark: Map<string, string>, darkSystem: Map<string, string>}`
 
-<sub>`create/create/api/services/check-themes.js:170`</sub>
+<sub>`create/create/api/services/check-themes.js:176`</sub>
 
 ### `parseColor(value)`
 
@@ -92,7 +92,7 @@ Reads a colour: `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, or `rgba()`.
 
 **Returns** `{r: number, g: number, b: number, a: number}\|null`: Null for anything else (gradients, `color-mix()`, names).
 
-<sub>`create/create/api/services/check-themes.js:189`</sub>
+<sub>`create/create/api/services/check-themes.js:195`</sub>
 
 ### `readColor(value)`
 
@@ -104,7 +104,7 @@ Reads a colour, or the middle of a gradient.
 
 **Returns** `{r: number, g: number, b: number, a: number}\|null`
 
-<sub>`create/create/api/services/check-themes.js:231`</sub>
+<sub>`create/create/api/services/check-themes.js:259`</sub>
 
 ## Inside the module
 
@@ -119,7 +119,7 @@ still give the right line.
 
 **Returns** `string`
 
-<sub>`create/create/api/services/check-themes.js:65`</sub>
+<sub>`create/create/api/services/check-themes.js:71`</sub>
 
 ### `gradientMiddle(value)`
 
@@ -131,4 +131,4 @@ The colour in the middle of a gradient: the average of its colour stops.
 
 **Returns** `{r: number, g: number, b: number, a: number}\|null`: Null when it has no colour stops that can be read.
 
-<sub>`create/create/api/services/check-themes.js:216`</sub>
+<sub>`create/create/api/services/check-themes.js:244`</sub>

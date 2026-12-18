@@ -19,7 +19,7 @@ const html = `
         <span data-localize="lowOnlyLabel">Low stock only</span>
     </label>
     <button type="submit" data-localize="applyFilters">Apply</button>
-    <button type="button" class="secondary clear" data-localize="clearFilters">Clear</button>
+    <button type="button" class="clear" data-localize="clearFilters">Clear</button>
 </form>
 <c-item-table data-on-hash-change="render"></c-item-table>
 <details class="add">

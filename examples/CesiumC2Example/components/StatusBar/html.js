@@ -2,7 +2,7 @@ const html = `
 <div class="brand">
     <img src="${moonsault.currentAppPath}favicon.svg" alt="" width="26" height="26">
     <div>
-        <strong data-localize="appTitle">Cesium C2 Example</strong>
+        <h1 data-localize="appTitle">Cesium C2 Example</h1>
         <span class="mission" data-localize="mission">Exercise Coastal Watch</span>
     </div>
 </div>

@@ -18,7 +18,7 @@ so rules only look at code and strings. Strings and template literals are kept.
 
 **Returns** `string`
 
-<sub>`build/module-graph.js:20`</sub>
+<sub>`build/module-graph.js:65`</sub>
 
 ### `findImports(code)`
 
@@ -31,7 +31,7 @@ and dynamic `import()` with a string.
 
 **Returns** `Array.<{specifier: string, index: number, dynamic: boolean}>`
 
-<sub>`build/module-graph.js:149`</sub>
+<sub>`build/module-graph.js:162`</sub>
 
 ### `moduleGraph(entry)`
 
@@ -47,9 +47,23 @@ skipped.
 
 **Returns** `string[]`: Absolute paths.
 
-<sub>`build/module-graph.js:178`</sub>
+<sub>`build/module-graph.js:191`</sub>
 
 ## Inside the module
+
+### `scanStringLiteral(source, start)`
+
+Advances past a string or template literal starting at `start`, handling
+escapes and nested strings, comments, and templates inside `${...}` expressions.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `source` | `string` | JavaScript source. |
+| `start` | `number` | Index of the opening quote or backtick. |
+
+**Returns** `number`: Index of the closing quote/backtick (or `source.length` if unterminated).
+
+<sub>`build/module-graph.js:21`</sub>
 
 ### `stringSpans(code)`
 
@@ -62,4 +76,4 @@ pattern searches can ignore import-like text inside strings.
 
 **Returns** `Array.<[number, number]>`
 
-<sub>`build/module-graph.js:112`</sub>
+<sub>`build/module-graph.js:141`</sub>

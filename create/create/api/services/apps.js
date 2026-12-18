@@ -33,8 +33,9 @@ const { describeApp, readDefaultApp } = require('../../../../server/apps-index.j
  * @param {object} app - The server's app (server/http-app.js).
  * @param {object} options
  * @param {object} options.services - Runs the apps' backend services (server/app-services.js).
+ * @param {string} [options.siteDir] - Served site directory (`public/` or `src/`), for readiness checks.
  */
-const start = (app, { services }) => {
+const start = (app, { services, siteDir = SRC_DIR } = {}) => {
     console.log('attempting to start apps service');
 
     /**
@@ -73,6 +74,25 @@ const start = (app, { services }) => {
      */
     app.get('/create/api/apps/copying/', (request, response) => {
         response.send(isCopying());
+    });
+
+    /**
+     * Checks whether an app's `app.js` is available in the served site folder
+     * (`public/` or `src/`), so the preview knows when a background build has finished.
+     *
+     * @endpoint GET /create/api/:app/ready
+     * @path {string} app - Application name.
+     * @response 200 {object} `{ ready: boolean }`.
+     * @response 400 {object} Invalid application name: `{ message, status }`.
+     */
+    app.get('/create/api/:app/ready', (request, response) => {
+        const appName = normalizeName(request.params.app);
+        if (!isValidName(appName)) {
+            sendResult(response, 400, invalidNameMessage('application'));
+            return;
+        }
+        response.set('Cache-Control', 'no-store');
+        response.json({ ready: fs.existsSync(path.join(siteDir, 'apps', appName, 'app.js')) });
     });
 
     /**

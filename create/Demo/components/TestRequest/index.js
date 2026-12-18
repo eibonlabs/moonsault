@@ -9,9 +9,11 @@ import { buildComponent } from '../../../../lib/moonsault.js';
  * @returns {Promise<string>} The HTML.
  */
 const html = async () => {
-    return await fetch(`${moonsault.currentAppPath}components/TestRequest/index.html`).then((response) => {
-        return response.text()
-    });
+    const response = await fetch(`${moonsault.currentAppPath}components/TestRequest/index.html`);
+    if (!response.ok) {
+        throw new Error(`Unable to load TestRequest HTML (${response.status})`);
+    }
+    return response.text();
 };
 
 /**
@@ -20,9 +22,11 @@ const html = async () => {
  * @returns {Promise<string>} The CSS.
  */
 const css = async () => {
-    return await fetch(`${moonsault.currentAppPath}components/TestRequest/index.css`).then((response) => {
-        return response.text()
-    });
+    const response = await fetch(`${moonsault.currentAppPath}components/TestRequest/index.css`);
+    if (!response.ok) {
+        throw new Error(`Unable to load TestRequest CSS (${response.status})`);
+    }
+    return response.text();
 };
 
 // web component
@@ -30,9 +34,21 @@ customElements.define(componentName, class extends HTMLElement {
 
     // connect component
     async connectedCallback() {
-        if (!buildComponent(await html(), await css(), this)) {
-            return; // already built (it was moved in the page)
+        if (this.dataset.moonsaultBuilt) {
+            return;
         }
-        console.info('TestRequest Component Connected');
+        try {
+            const [markup, styles] = await Promise.all([html(), css()]);
+            if (!this.isConnected) {
+                return;
+            }
+            if (!buildComponent(markup, styles, this)) {
+                return; // already built (it was moved in the page)
+            }
+            this.dataset.moonsaultBuilt = 'true';
+            console.info('TestRequest Component Connected');
+        } catch (err) {
+            console.error(err);
+        }
     }
 });

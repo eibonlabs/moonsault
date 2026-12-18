@@ -72,8 +72,8 @@ Lists the apps that can be installed.
 
 ### `inspectApp(name, [sourceName], [sources])`
 
-Looks at an app before it's installed, without running any of an outside
-app's code (the check leaves out its localization.js, which it would have to run).
+Looks at an app before it's installed, without executing any of its code
+(`localization.js` is parsed statically).
 
 | Parameter | Type | Description |
 | --- | --- | --- |

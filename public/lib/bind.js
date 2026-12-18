@@ -101,7 +101,7 @@ const read = (field, current, { expectNumber = false, expectBoolean = false } = 
  * @param {*} initialValue - Initial value to set on the model.
  * @param {...(HTMLElement|Function|Array)} targets - One or more elements or
  *   callbacks (or an array of them).
- * @returns {function(): void} A function that detaches the binding's form-field listeners.
+ * @returns {function(): void} A function that detaches the binding's form-field listeners and releases its targets.
  * @throws {TypeError} If context isn't an object, or propName isn't a non-empty string.
  * @throws {Error} If there are no targets, or one of them is null, undefined, or primitive.
  */
@@ -177,6 +177,7 @@ const bind = (context, propName, initialValue, ...targets) => {
             cleanup();
         }
         cleanups.length = 0;
+        targets.length = 0;
     };
 };
 

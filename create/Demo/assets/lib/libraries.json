@@ -1,0 +1,7 @@
+{
+    "marked": {
+        "version": "11.1.1",
+        "license": "MIT (https://github.com/markedjs/marked)",
+        "source": "npm package marked@11.1.1, lib/marked.esm.js"
+    }
+}

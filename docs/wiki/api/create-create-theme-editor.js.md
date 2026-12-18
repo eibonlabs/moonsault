@@ -26,7 +26,7 @@ Normalizes a `#rgb` or `#rrggbb` colour to `#rrggbb` for `<input type="color">`.
 
 **Returns** `string\|null`: Six-digit hex colour, or `null` if not a solid hex colour.
 
-<sub>`create/create/theme-editor.js:68`</sub>
+<sub>`create/create/theme-editor.js:73`</sub>
 
 ### `createThemeEditor(options)`
 
@@ -43,7 +43,7 @@ Mounts and manages the Theme Editor inside `#theme-editor`.
 
 **Returns** `{open: Function}`: Controller with `open(themeName)`.
 
-<sub>`create/create/theme-editor.js:170`</sub>
+<sub>`create/create/theme-editor.js:175`</sub>
 
 ## Inside the module
 
@@ -59,7 +59,7 @@ Creates a DOM element with optional class name and text content.
 
 **Returns** `HTMLElement`
 
-<sub>`create/create/theme-editor.js:86`</sub>
+<sub>`create/create/theme-editor.js:91`</sub>
 
 ### `buildPreviewCanvas()`
 
@@ -67,4 +67,4 @@ Builds the live Theme Gallery-style preview card inside the editor.
 
 **Returns** `HTMLElement`
 
-<sub>`create/create/theme-editor.js:102`</sub>
+<sub>`create/create/theme-editor.js:107`</sub>

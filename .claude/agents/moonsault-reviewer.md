@@ -63,7 +63,9 @@ They define the API and the rules.
    - Messages between apps (`src/lib/messages.js`): data from other apps
      checked and shown with `textContent`; subscriptions and handlers stopped
      in `disconnectedCallback`; topics named for what they're about
-     (`sensors:selected`); no direct `postMessage` or `BroadcastChannel`;
+     (`sensors:selected`); no direct `postMessage` or `BroadcastChannel` for
+     cross-app communication (`BroadcastChannel` is only for syncing multiple
+     windows of the same app);
      `desktopOrigins` set in `config.js` when only one desktop should be trusted.
    - Third-party libraries (`assets/lib/`): each listed in `libraries.json`
      with an accurate version, license, and source, and every edit to its

@@ -46,7 +46,7 @@ const readText = (html, pattern) => {
  */
 const readDefaultApp = (siteDir) => {
     try {
-        const html = fs.readFileSync(path.join(siteDir, 'index.html'), 'utf8');
+        const html = fs.readFileSync(path.join(siteDir, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
         return readText(html, /<body[^>]*\bdata-app\s*=\s*["']([^"']+)["']/i) || null;
     } catch {
         return null;
@@ -102,7 +102,7 @@ const readIcon = (html, name) => {
         } catch {
             continue;
         }
-        if (href && !/^[a-z][a-z0-9+.-]*:|^\/|\.\./i.test(decoded)) {
+        if (href && !/^[a-z][a-z0-9+.-]*:|^\/|\.\.|\\/i.test(decoded)) {
             return `${name}/${href.replace(/^\.\//, '')}`;
         }
     }
@@ -245,17 +245,22 @@ const renderAppsJson = (appsDir) => `${JSON.stringify({
 }, null, 2)}\n`;
 
 /**
- * Registers `/apps/` and `/apps/apps.json` on the development server. `/apps`
- * redirects to `/apps/`.
+ * Registers `/apps/apps.json` and, unless `html` is false, `/apps/` on the
+ * server (`/apps` redirects to `/apps/`).
  *
  * @param {object} app - The server's app (server/http-app.js).
  * @param {string} siteDir - The folder being served (public or src).
+ * @param {object} [options]
+ * @param {boolean} [options.html=true] - Serve the `/apps/` HTML index page.
  */
-const start = (app, siteDir) => {
+const start = (app, siteDir, { html = true } = {}) => {
     app.get('/apps/apps.json', (request, response) => {
         response.set('Cache-Control', 'no-store');
         response.type('json').send(renderAppsJson(path.join(siteDir, 'apps')));
     });
+    if (!html) {
+        return;
+    }
     app.get('/apps/', (request, response) => {
         if (request.path.toLowerCase() === '/apps') {
             response.redirect(301, '/apps/');

@@ -43,37 +43,37 @@ Events (they bubble): `m-window-close` before the window closes (call
 active window, and `m-window-change` when its title, icon, state, or
 geometry changes (`detail.property`).
 
-<sub>`src/lib/windows.js:532`</sub>
+<sub>`src/lib/windows.js:529`</sub>
 
 #### `desktop` (getter)
 
 The desktop the window is on.
 
-<sub>`src/lib/windows.js:578`</sub>
+<sub>`src/lib/windows.js:576`</sub>
 
 #### `content` (getter)
 
 The element that holds the window's content: add content to it.
 
-<sub>`src/lib/windows.js:583`</sub>
+<sub>`src/lib/windows.js:581`</sub>
 
 #### `title` (getter)
 
 The window's title (`data-title`).
 
-<sub>`src/lib/windows.js:588`</sub>
+<sub>`src/lib/windows.js:586`</sub>
 
 #### `state` (getter)
 
 `normal`, `minimized`, or `maximized`.
 
-<sub>`src/lib/windows.js:597`</sub>
+<sub>`src/lib/windows.js:595`</sub>
 
 #### `active` (getter)
 
 True if this is the desktop's active (front) window.
 
-<sub>`src/lib/windows.js:602`</sub>
+<sub>`src/lib/windows.js:600`</sub>
 
 #### `geometry` (getter)
 
@@ -82,7 +82,7 @@ Where the window is and its size, relative to the desktop:
 (kept on the desktop). While maximized, it's the size the window gets
 back when it's restored.
 
-<sub>`src/lib/windows.js:612`</sub>
+<sub>`src/lib/windows.js:610`</sub>
 
 #### `setGeometry(geometry, [options])`
 
@@ -100,39 +100,39 @@ shouldn't change.
 | `options.animate` (optional) | `boolean` | Tween to the new place, like maximizing does. Default: `false`. |
 | `options.arranged` (optional) | `boolean` | Placed by a tile or grid arrangement (used by the desktop): the window keeps the size it had before, and gets it back when it's dragged. Otherwise the new size is the one it keeps. Default: `false`. |
 
-<sub>`src/lib/windows.js:634`</sub>
+<sub>`src/lib/windows.js:632`</sub>
 
 #### `activate()`
 
 Brings the window to the front and makes it the active window. A minimized window is restored.
 
-<sub>`src/lib/windows.js:654`</sub>
+<sub>`src/lib/windows.js:652`</sub>
 
 #### `minimize()`
 
 Hides the window; the taskbar (or `restore()`) shows it again. Does
 nothing if `data-controls` leaves out the minimize button.
 
-<sub>`src/lib/windows.js:669`</sub>
+<sub>`src/lib/windows.js:667`</sub>
 
 #### `maximize()`
 
 Makes the window fill the desktop. Does nothing if `data-controls`
 leaves out the maximize button.
 
-<sub>`src/lib/windows.js:683`</sub>
+<sub>`src/lib/windows.js:681`</sub>
 
 #### `restore()`
 
 Shows a minimized window again, or gives a maximized one its size back.
 
-<sub>`src/lib/windows.js:693`</sub>
+<sub>`src/lib/windows.js:691`</sub>
 
 #### `toggleMaximize()`
 
 Maximizes the window, or restores it if it's maximized.
 
-<sub>`src/lib/windows.js:705`</sub>
+<sub>`src/lib/windows.js:703`</sub>
 
 #### `close()`
 
@@ -144,7 +144,7 @@ it's removed from the page.
 
 **Returns** `boolean`: True if the window was closed.
 
-<sub>`src/lib/windows.js:722`</sub>
+<sub>`src/lib/windows.js:720`</sub>
 
 #### `placeIfNeeded(index)`
 
@@ -155,13 +155,13 @@ and keeps it inside the desktop.
 | --- | --- | --- |
 | `index` | `number` | How many windows are already open (for the cascade). |
 
-<sub>`src/lib/windows.js:822`</sub>
+<sub>`src/lib/windows.js:820`</sub>
 
 #### `fitToDesktop()`
 
 Keeps the window on the desktop after the desktop changes size (used by the desktop).
 
-<sub>`src/lib/windows.js:833`</sub>
+<sub>`src/lib/windows.js:831`</sub>
 
 ### class `MoonsaultDesktop`
 
@@ -172,13 +172,13 @@ changes size, and can arrange them. Give it a size in the app's CSS.
 Fires `m-desktop-change` whenever a window is opened, closed, activated,
 or changed, for taskbars and anything else that lists windows.
 
-<sub>`src/lib/windows.js:1134`</sub>
+<sub>`src/lib/windows.js:1133`</sub>
 
 #### `windows` (getter)
 
 The windows on the desktop, in the order they were opened.
 
-<sub>`src/lib/windows.js:1225`</sub>
+<sub>`src/lib/windows.js:1224`</sub>
 
 #### `arrangeGap` (getter)
 
@@ -186,13 +186,13 @@ The space around and between arranged and snapped windows, in pixels:
 the desktop's `--m-window-arrange-gap`, read as a number (its unit is
 ignored, so give it in px), or 0 if it isn't a number.
 
-<sub>`src/lib/windows.js:1234`</sub>
+<sub>`src/lib/windows.js:1233`</sub>
 
 #### `activeWindow` (getter)
 
 The active (front) window, or null.
 
-<sub>`src/lib/windows.js:1240`</sub>
+<sub>`src/lib/windows.js:1239`</sub>
 
 #### `open([options])`
 
@@ -215,6 +215,8 @@ Opens a window.
 | `options.resizable` (optional) | `boolean` | False for a window that can't be resized. |
 
 **Returns** `MoonsaultWindow`: The new window.
+
+**Throws** `TypeError`: If `url` uses a disallowed protocol.
 
 <sub>`src/lib/windows.js:1262`</sub>
 
@@ -379,7 +381,7 @@ Buttons a window can have, in the order they're shown.
 
 Adds the styles of the windows and the taskbar to the page (only once).
 
-<sub>`src/lib/windows.js:460`</sub>
+<sub>`src/lib/windows.js:457`</sub>
 
 ### `element(tag, [className], [attributes])`
 
@@ -393,7 +395,7 @@ Makes an element.
 
 **Returns** `HTMLElement`: The element.
 
-<sub>`src/lib/windows.js:470`</sub>
+<sub>`src/lib/windows.js:467`</sub>
 
 ### `icon(rects)`
 
@@ -406,10 +408,10 @@ colour. Built as elements, so it works under a strict CSP.
 
 **Returns** `SVGElement`
 
-<sub>`src/lib/windows.js:488`</sub>
+<sub>`src/lib/windows.js:485`</sub>
 
 ### `ICONS`
 
 Pictures of each arrangement (and of the arrange button).
 
-<sub>`src/lib/windows.js:508`</sub>
+<sub>`src/lib/windows.js:505`</sub>

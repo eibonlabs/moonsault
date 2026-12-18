@@ -46,14 +46,21 @@ customElements.define(componentName, class extends HTMLElement {
 
         this.querySelector('form').addEventListener('submit', async (event) => {
             event.preventDefault();
+            const errorEl = this.querySelector('.add-error');
+            errorEl.hidden = true;
             const title = input.value.trim();
             if (title === '') {
                 input.setAttribute('aria-invalid', 'true');
                 return;
             }
-            await this.add(title);
-            input.value = '';
-            this.#model.charsLeft = max;
+            try {
+                await this.add(title);
+                input.value = '';
+                this.#model.charsLeft = max;
+            } catch (err) {
+                errorEl.textContent = err.message || moonsault.localization[moonsault.language]?.errorMessage || 'Could not add todo.';
+                errorEl.hidden = false;
+            }
         });
     }
 });

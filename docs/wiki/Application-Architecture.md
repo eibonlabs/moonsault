@@ -4,9 +4,10 @@ The default application (defined in the body tag of `src/index.html`) will get l
 
 Within each application is a common set of directories and initial files:
 
-- api (backend services for the development server; see [Backend Services](Backend-Services.md))
+- api (backend services for moonsault's server; see [Backend Services](Backend-Services.md))
   - services.js
   - services
+- data (private folder where the app's backend services save data; never served or built)
 - assets
   - css
     - app.css
@@ -43,12 +44,17 @@ The moonsault API is available through the `moonsault` object. Type `moonsault` 
 | `moonsault.language` / `moonsault.localization` | The current language and the app's localization data. |
 | `moonsault.currentApp` / `moonsault.currentAppPath` | The app's name, and the URL of its folder (use it to load the app's files and call its services). |
 | `moonsault.routes`, `currentRoute`, `previousRoute`, `defaultRoute`, `errorRoute` | Routing information. |
+| `moonsault.theme`, `moonsault.themes`, `moonsault.mode`, `moonsault.scheme` | The current site theme, available themes, mode choice (`system`/`light`/`dark`), and active colour scheme (`light`/`dark`). See [Theme](Theme.md). |
+| `moonsault.setTheme(name)` / `moonsault.setMode(mode)` | Change the site's theme or light/dark mode across every open window. See [Theme](Theme.md). |
 | `moonsault.electron` | `true` when running in Electron. |
 
-Functions that components import:
+Functions and elements that components import:
 
 | Import | Description |
 | --- | --- |
 | `buildComponent(html, css, this)` from `lib/moonsault.js` | Sets up a component. See [Components and Pages](Application-Components-and-Pages.md). |
 | `bind(object, property, value, ...targets)` from `lib/bind.js` | Data binding. See [Data Binding](Examples-Data-Binding-(Beta).md). |
+| `localize(element)` from `lib/localize.js` | Translates `data-localize` elements inside a dynamically created element. See [localization.js](Application-localization.js.md). |
+| `lib/windows.js` | Registers `<m-desktop>`, `<m-window>`, and `<m-taskbar>`. See [Windows](Windows.md). |
+| `desktop`, `MessageHub` from `lib/messages.js` | Messaging between apps in a desktop. See [Messages Between Apps](Messages-Between-Apps.md). |
 | `setupApp(settings)` from `lib/moonsault.js` | Starts the app, in [app.js](Application-app.js.md). |

@@ -241,8 +241,8 @@ const VOID_ELEMENTS = new Set(['input', 'img', 'br', 'hr', 'source', 'track', 'e
  * @param {object} [options]
  * @param {string} [options.appName] - The name in index.html's data-app (defaults to the directory name).
  * @param {string[]} [options.files] - The files to check, relative to the directory (defaults to all of them).
- * @param {boolean} [options.runLocalization=true] - Check the text in localization.js, which means
- *        running it. `false` for an app that isn't trusted yet: Node.js's `vm` doesn't keep code from the computer.
+ * @param {boolean} [options.runLocalization=true] - Check the text in localization.js
+ *        (parsed statically without executing code).
  * @returns {Promise<{app: string, problems: object[], errors: number, warnings: number}>}
  */
 const checkApp = async (appDir, { appName = path.basename(appDir), files: onlyFiles, runLocalization = true } = {}) => {
@@ -392,6 +392,52 @@ const checkApp = async (appDir, { appName = path.basename(appDir), files: onlyFi
         }
     }
 
+    // component and page index.html templates (when used instead of html.js)
+    const partHtmlFiles = files.filter((rel) => /^(components|pages)\/[^/]+\/index\.html$/i.test(rel) && !isPlaceholder(rel));
+    for (const rel of partHtmlFiles) {
+        const source = read(rel);
+        const uncommented = source.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ' '));
+        const at = (index) => lineAt(source, index);
+        const htmlChecks = [
+            [/<script\b/i, 'error', 'inline-script', 'Inline <script> elements are blocked by a Content Security Policy. Put code in index.js.'],
+            [/<style\b/i, 'error', 'inline-style-element', '<style> elements are blocked by a Content Security Policy. Put CSS in css.js (or app.css).'],
+            [/<[a-z][^>]*\sstyle\s*=\s*["']/i, 'error', 'inline-style-attribute', 'style="" attributes are blocked by a Content Security Policy. Use a class with CSS in css.js, or set element.style.property from JavaScript.'],
+            [/<[a-z][^>]*\son[a-z]+\s*=\s*["']/i, 'error', 'inline-event-handler', 'onclick="" (and other on...="") attributes are blocked by a Content Security Policy. Use addEventListener in index.js.'],
+            [/javascript:/i, 'error', 'javascript-url', 'javascript: URLs are blocked by a Content Security Policy. Use addEventListener.'],
+        ];
+        for (const [pattern, severity, rule, message] of htmlChecks) {
+            const match = pattern.exec(uncommented);
+            if (match) {
+                report(severity, rule, rel, at(match.index), message);
+            }
+        }
+        for (const match of uncommented.matchAll(/(['"(])\s*(https?:\/\/[^\s'"`)]+)/gi)) {
+            if (!match[2].startsWith('http://www.w3.org/')) {
+                warning('absolute-url', rel, at(match.index), `${match[2]} is a full address. Use paths relative to the app (moonsault.currentAppPath), and put the addresses of other servers in config.js (moonsault.config).`);
+                break;
+            }
+        }
+        for (const match of uncommented.matchAll(PAGE_RELATIVE)) {
+            const file = (match[1] || match[2]).trim();
+            warning('asset-path', rel, at(match.index), `"${file}" is relative to the page's address, so it isn't found when this is the site's default app. Start it with the app's path: \${moonsault.currentAppPath}${file.replace(/^(\.\.?\/)+/, '')} (in a template string).`);
+        }
+        for (const match of uncommented.matchAll(LOCALIZED_WITH_TAG)) {
+            const tag = match[1].toLowerCase();
+            warning('localize-text', rel, at(match.index), VOID_ELEMENTS.has(tag)
+                ? `data-localize sets an element's text, and <${tag}> has none. Set a placeholder, title, alt, or aria-label from code, and again on moonsault:languagechange; see "Text and languages" in the app skill's recipes.`
+                : `data-localize replaces everything inside <${tag}> with the text, so the elements in it are removed. Put the text in its own <span data-localize="...">.`);
+        }
+        const windowElement = /<m-(desktop|window|taskbar)\b/.exec(uncommented);
+        if (windowElement && !usesWindows) {
+            usesWindows = { file: rel, line: at(windowElement.index) };
+        }
+        for (const match of uncommented.matchAll(/data-localize\s*=\s*["']([^"'\\$]+)["']/g)) {
+            if (!localizeKeys.has(match[1])) {
+                localizeKeys.set(match[1], { file: rel, line: at(match.index) });
+            }
+        }
+    }
+
     if (usesWindows && !importsWindows) {
         warning('windows-import', usesWindows.file, usesWindows.line, 'This uses moonsault\'s windows, but no file imports lib/windows.js, so they\'d show as plain content. Add import \'../../../../lib/windows.js\'; to the index.js of the page or component that uses them.');
     }
@@ -434,7 +480,8 @@ const checkApp = async (appDir, { appName = path.basename(appDir), files: onlyFi
             continue;
         }
         const source = read(rel);
-        const match = /(@import\s+(url\()?|url\()\s*['"]?(https?:)?\/\//.exec(source);
+        const uncommented = source.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
+        const match = /(@import\s+(url\()?|url\()\s*['"]?(https?:)?\/\//i.exec(uncommented);
         if (match && rel.startsWith(`${LIBRARY_DIR}/`)) {
             warning('library-remote-url', rel, lineAt(source, match.index), 'This library\'s CSS loads something from another server (fonts, images, or @import). Check that the app doesn\'t use it, or copy the file into assets/lib and change the URL.');
         } else if (match) {
@@ -575,13 +622,26 @@ const checkApp = async (appDir, { appName = path.basename(appDir), files: onlyFi
         }
     }
     if (files.includes('index.html')) {
-        const html = read('index.html');
+        const rawHtml = read('index.html');
+        const html = rawHtml.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ' '));
         const dataApp = /<body[^>]*\bdata-app\s*=\s*["']([^"']+)["']/i.exec(html);
         if (!dataApp || dataApp[1] !== appName) {
             error('index-html', 'index.html', 0, `The <body> in index.html must have data-app="${appName}".`);
         }
-        if (/<script\b(?![^>]*\bsrc=)/i.test(html) || /<style\b/i.test(html) || /\sstyle\s*=/i.test(html)) {
+        if (/<script\b(?![^>]*\bsrc=)/i.test(html) || /<style\b/i.test(html) || /<[a-z][^>]*\sstyle\s*=\s*["']/i.test(html)) {
             error('index-html', 'index.html', 0, 'index.html can\'t have inline scripts or styles (a Content Security Policy blocks them).');
+        }
+        const inlineEvent = /<[a-z][^>]*\son[a-z]+\s*=\s*["']/i.exec(html);
+        if (inlineEvent) {
+            error('inline-event-handler', 'index.html', lineAt(rawHtml, inlineEvent.index), 'onclick="" (and other on...="") attributes are blocked by a Content Security Policy. Use addEventListener in index.js.');
+        }
+        const jsUrl = /javascript:/i.exec(html);
+        if (jsUrl) {
+            error('javascript-url', 'index.html', lineAt(rawHtml, jsUrl.index), 'javascript: URLs are blocked by a Content Security Policy. Use addEventListener.');
+        }
+        const remoteResource = /<(?:script|link|img)\b[^>]*(?:\bsrc|\bhref)\s*=\s*["']\s*(?:https?:)?\/\//i.exec(html);
+        if (remoteResource) {
+            error('remote-import', 'index.html', lineAt(rawHtml, remoteResource.index), 'index.html loads a script, stylesheet, or image from another server. Copy what you need into the app.');
         }
         const instances = /<meta\b[^>]*\bname\s*=\s*["']moonsault-instances["'][^>]*>/i.exec(html);
         const instancesValue = instances && /\bcontent\s*=\s*["']\s*([^"']*?)\s*["']/i.exec(instances[0]);
@@ -600,14 +660,16 @@ const checkApp = async (appDir, { appName = path.basename(appDir), files: onlyFi
     // ---- localization ----
     if (runLocalization && files.includes('localization.js')) {
         let localization = null;
+        let parsed = false;
         try {
             // localization.js is data: parse it statically without executing any code
             const data = parseJsDataModule(read('localization.js'));
+            parsed = true;
             localization = 'localization' in data ? data.localization : null;
         } catch (err) {
             error('localization', 'localization.js', 0, `localization.js couldn't be loaded: ${err.message}`);
         }
-        if (localization !== null && (typeof localization !== 'object' || Object.keys(localization).length === 0)) {
+        if (parsed && (!localization || typeof localization !== 'object' || Object.keys(localization).length === 0)) {
             error('localization', 'localization.js', 0, 'localization.js must export `localization`, an object with a set of strings for each language, e.g. { en: { title: "..." } }.');
         } else if (localization) {
             const languages = Object.keys(localization);

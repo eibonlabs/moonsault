@@ -385,7 +385,7 @@ theme's own overrides) for `shared`, `light`, and `dark`.
 
 **Throws** `Error`: If the theme name isn't valid or its CSS file is missing.
 
-<sub>`create/create/api/services/helpers.js:724`</sub>
+<sub>`create/create/api/services/helpers.js:736`</sub>
 
 ### `checkThemeValues(values, [options])`
 
@@ -400,7 +400,7 @@ and dark mode, filling in missing properties from the Default theme.
 
 **Returns** `string[]`: Contrast warning messages.
 
-<sub>`create/create/api/services/helpers.js:769`</sub>
+<sub>`create/create/api/services/helpers.js:781`</sub>
 
 ### `themeSource(name, label, defaultCss, [options])`
 
@@ -418,7 +418,7 @@ theme (when `values` is passed from the editor).
 
 **Returns** `string`
 
-<sub>`create/create/api/services/helpers.js:793`</sub>
+<sub>`create/create/api/services/helpers.js:805`</sub>
 
 ### `createTheme(name, [options])`
 
@@ -441,7 +441,7 @@ in themes.js and the imports in themes.css.
 
 **Throws** `ThemesFileError`: If themes.js or themes.css can't be changed safely (nothing is written).
 
-<sub>`create/create/api/services/helpers.js:894`</sub>
+<sub>`create/create/api/services/helpers.js:906`</sub>
 
 ### `updateTheme(themeName, values, [options])`
 
@@ -461,7 +461,7 @@ overwritten.
 
 **Throws** `Error`: If the theme is built in, invalid, or doesn't exist.
 
-<sub>`create/create/api/services/helpers.js:986`</sub>
+<sub>`create/create/api/services/helpers.js:998`</sub>
 
 ## Inside the module
 
@@ -545,9 +545,22 @@ several gradients (like --m-backdrop) on a line of its own.
 
 <sub>`create/create/api/services/helpers.js:684`</sub>
 
+### `UNSAFE_CSS_VALUE`
+
+Characters or sequences that must never appear in a theme custom property value.
+
+<sub>`create/create/api/services/helpers.js:696`</sub>
+
+### `UNSAFE_THEME_URL`
+
+URLs in theme values may only point to relative files inside `assets/themes/`.
+
+<sub>`create/create/api/services/helpers.js:699`</sub>
+
 ### `filterThemeValues(input, allowed)`
 
-Turns a plain object or Map into a Map of known `--m-*` properties.
+Turns a plain object or Map into a Map of known `--m-*` properties, rejecting
+values that contain CSS injection tokens or non-local URLs.
 
 | Parameter | Type | Description |
 | --- | --- | --- |
@@ -556,4 +569,6 @@ Turns a plain object or Map into a Map of known `--m-*` properties.
 
 **Returns** `Map<string, string>`
 
-<sub>`create/create/api/services/helpers.js:702`</sub>
+**Throws** `Error`: If any property value isn't valid theme CSS.
+
+<sub>`create/create/api/services/helpers.js:710`</sub>

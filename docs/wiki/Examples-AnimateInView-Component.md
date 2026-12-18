@@ -1,6 +1,6 @@
 > This example is part of the demo. Create an app with `node create app NAME --demo` (or choose to include the demo in the menu or GUI) to get it.
 
-The [AnimateInView](../../create/Demo/components/AnimateInView) component allows you to wrap another component and place an animation on it that will play when the element comes into view.
+The `AnimateInView` component (`create/Demo/components/AnimateInView`) allows you to wrap another component and place an animation on it that will play when the element comes into view.
 
 Make sure that you `import` the AnimateInView component in any page (or component) that is using it, like this:
 

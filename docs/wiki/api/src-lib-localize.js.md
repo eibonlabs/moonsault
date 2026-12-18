@@ -36,11 +36,11 @@ translation keep their text.
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `element` | `HTMLElement` | The root element to search for localized strings. |
+| `element` | `Element` | The root element to search for localized strings. |
 
-**Returns** `HTMLElement`: The same element, after replacing the text of it and of each descendant whose `data-localize` key has a translation (any child elements of those are replaced too).
+**Returns** `Element`: The same element, after replacing the text of it and of each descendant whose `data-localize` key has a translation (any child elements of those are replaced too).
 
-**Throws** `TypeError`: If element isn't an HTMLElement.
+**Throws** `TypeError`: If element isn't an Element.
 
 <sub>`src/lib/localize.js:63`</sub>
 

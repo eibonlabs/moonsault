@@ -8,7 +8,7 @@ A moonsault site can host many apps at once. A desktop app shows them together: 
 node create app Desktop --desktop --default
 ```
 
-`--desktop` makes the app a desktop, and `--default` shows it at the site's address (`/`). You can also choose "a desktop" when creating an app in the menu (`node create`) or the GUI (`/create`). On a new copy of moonsault, the welcome screen at `/` has a **Create a desktop** button that does the same as the command above. The desktop then shows every other app in `src/apps`.
+`--desktop` makes the app a desktop, and `--default` shows it at the site's address (`/`). You can also choose "a desktop" when creating an app in the menu (`node create`) or the GUI (`/create`). On a new copy of moonsault, the welcome screen at `/` has a **Create a desktop** button that opens moonsault create ready to create a Desktop app. The desktop then shows every other app in `src/apps`.
 
 What it contains:
 
@@ -33,7 +33,7 @@ To change how an app shows up in the launcher, change its `index.html`:
 ```html
 <title>Sensor Manager</title>
 <meta name="description" content="Status and settings of the site's sensors.">
-<link rel="shortcut icon" href="assets/icon.svg">
+<link rel="icon" href="assets/icon.svg">
 ```
 
 ### One window, or a new one each time

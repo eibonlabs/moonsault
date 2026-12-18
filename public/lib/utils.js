@@ -12,7 +12,8 @@
  *
  * @param {string} libraryUrl - URL of lib/moonsault.js (`import.meta.url`).
  * @param {string} appName - Name of the application.
- * @return {string} The application's URL, ending in a forward slash.
+ * @returns {string} The application's URL, ending in a forward slash.
+ * @throws {TypeError} If `appName` is not a valid application name.
  */
 const getAppPath = (libraryUrl, appName) => {
     if (typeof appName !== 'string' || !appName || appName === '.' || appName === '..') {

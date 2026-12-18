@@ -12,24 +12,23 @@ customElements.define(componentName, class extends HTMLElement {
 
     // connect component
     connectedCallback() {
-        if (!buildComponent(html, css, this)) {
-            return;
+        if (buildComponent(html, css, this)) {
+            this.rows = new Map(); // track id -> its row's elements
+            this.list = this.querySelector('.track-rows');
+            this.search = this.querySelector('.track-search');
+            this.status = this.querySelector('.track-status');
+            this.search.placeholder = text('searchPlaceholder');
+            this.search.setAttribute('aria-label', text('searchPlaceholder'));
+            this.status.setAttribute('aria-label', text('filterLabel'));
+            this.search.addEventListener('input', this.render);
+            this.status.addEventListener('change', this.render);
+            this.list.addEventListener('click', (event) => {
+                const row = event.target.closest('[data-track]');
+                if (row) {
+                    select(row.dataset.track);
+                }
+            });
         }
-        this.rows = new Map(); // track id -> its row's elements
-        this.list = this.querySelector('.track-rows');
-        this.search = this.querySelector('.track-search');
-        this.status = this.querySelector('.track-status');
-        this.search.placeholder = text('searchPlaceholder');
-        this.search.setAttribute('aria-label', text('searchPlaceholder'));
-        this.status.setAttribute('aria-label', text('filterLabel'));
-        this.search.addEventListener('input', this.render);
-        this.status.addEventListener('change', this.render);
-        this.list.addEventListener('click', (event) => {
-            const row = event.target.closest('[data-track]');
-            if (row) {
-                select(row.dataset.track);
-            }
-        });
         store.addEventListener('tick', this.render);
         store.addEventListener('select', this.render);
         store.addEventListener('layers', this.render);

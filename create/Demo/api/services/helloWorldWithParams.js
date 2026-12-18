@@ -18,14 +18,15 @@ const start = (app, appName) => {
      * @endpoint POST /api/helloWorldWithParams
      * @body {string} [newMessage] - The message to send back, e.g. "Hi there!". Without it, the response has no message.
      * @response 200 {helloWorld} The message that was sent.
+     * @response 400 {object} The message isn't a valid string: { message }.
      */
     app.post(`/apps/${appName}/api/helloWorldWithParams`, (request, response) => {
-        console.log(request.body);
-
-        let model = {
-            message: request.body.newMessage
-        };
-        response.send(model);
+        const { newMessage } = request.body || {};
+        if (newMessage !== undefined && (typeof newMessage !== 'string' || newMessage.length > 500)) {
+            response.status(400).send({ message: 'newMessage must be a string of at most 500 characters.' });
+            return;
+        }
+        response.send({ message: newMessage });
     });
 };
 

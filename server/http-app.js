@@ -452,7 +452,7 @@ const serveStatic = (root, { allow } = {}) => {
             response.status(400).type('txt').send('Bad request');
             return;
         }
-        if (decoded.includes('\0') || decoded.split(/[\\/]/).some((segment) => segment === '..' || segment.startsWith('.'))) {
+        if (decoded.includes('\0') || decoded.includes(':') || decoded.split(/[\\/]/).some((segment) => segment === '..' || segment.startsWith('.'))) {
             next();
             return;
         }
@@ -468,20 +468,22 @@ const serveStatic = (root, { allow } = {}) => {
             if (stats.isDirectory()) {
                 if (!request.path.endsWith('/')) {
                     const queryAt = request.url.indexOf('?');
-                    const safePath = request.path.replace(/^\/+/, '/');
+                    const safePath = request.path.replace(/\\/g, '/').replace(/^\/+/, '/');
                     response.redirect(301, `${safePath}/${queryAt === -1 ? '' : request.url.slice(queryAt)}`);
                     return;
                 }
                 target = path.join(file, 'index.html');
                 stats = await fs.promises.stat(target);
             }
-            // a symbolic link must not lead outside the directory or to a blocked path
+            // a symbolic link must not lead outside the directory, to a hidden file, or to a blocked path
             const realTarget = await fs.promises.realpath(target);
-            if (!stats.isFile() || !inside(realRoot, realTarget) || (allow && !allow(path.relative(realRoot, realTarget)))) {
+            const relativeTarget = path.relative(realRoot, realTarget);
+            const isHiddenTarget = relativeTarget.split(path.sep).some((segment) => segment.startsWith('.'));
+            if (!stats.isFile() || !inside(realRoot, realTarget) || isHiddenTarget || (allow && !allow(relativeTarget))) {
                 next();
                 return;
             }
-            sendFile(request, response, target, stats);
+            sendFile(request, response, realTarget, stats);
         } catch (err) {
             if (err.code === 'ENOENT' || err.code === 'ENOTDIR' || err.code === 'EACCES') {
                 next();

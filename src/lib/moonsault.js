@@ -266,16 +266,18 @@ const showAppIdentity = async () => {
             document.title = appPage.title;
         }
         const iconLinks = 'link[rel~="icon"], link[rel="apple-touch-icon"]';
-        const icons = [...appPage.querySelectorAll(iconLinks)].map((link) => {
-            const icon = document.createElement('link');
-            for (const name of ['rel', 'type', 'sizes', 'media']) {
-                if (link.hasAttribute(name)) {
-                    icon.setAttribute(name, link.getAttribute(name));
+        const icons = [...appPage.querySelectorAll(iconLinks)]
+            .filter((link) => link.getAttribute('href')?.trim())
+            .map((link) => {
+                const icon = document.createElement('link');
+                for (const name of ['rel', 'type', 'sizes', 'media']) {
+                    if (link.hasAttribute(name)) {
+                        icon.setAttribute(name, link.getAttribute(name));
+                    }
                 }
-            }
-            icon.href = new URL(link.getAttribute('href'), moonsault.currentAppPath).href;
-            return icon;
-        });
+                icon.href = new URL(link.getAttribute('href'), moonsault.currentAppPath).href;
+                return icon;
+            });
         if (icons.length > 0) {
             document.querySelectorAll(iconLinks).forEach((link) => link.remove());
             document.head.append(...icons);

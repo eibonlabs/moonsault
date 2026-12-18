@@ -119,8 +119,10 @@ Makes `object[property]` update its targets whenever it's assigned. A target is:
   With the values `true` and `false` and a boolean initial value, it stays a boolean;
 - a function: called with `(value, object)`.
 
-Several targets (or an array of them) can be given. Use a private field as the
-object:
+Several targets (or an array of them) can be given. `bind()` returns a cleanup
+function (`unbind()`) that detaches form-field listeners and releases its
+targets (useful when binding to a shared store inside a component with
+`disconnectedCallback`). Use a private field as the object:
 
 ```js
 #model = {};
@@ -265,7 +267,8 @@ styled. Give a button a class for its role:
 | `--m-text`, `--m-text-muted`, `--m-text-faint` | Text, secondary text, hints. |
 | `--m-accent`, `--m-accent-hover`, `--m-accent-soft`, `--m-on-accent` | The accent (links, the main button, selection); a pale fill of it; text on it. |
 | `--m-teal`, `--m-violet` (and `-soft`) | Second colours, e.g. tags and charts. |
-| `--m-danger`, `--m-success`, `--m-warning` (and `-soft`) | States: errors, success, warnings. |
+| `--m-danger`, `--m-danger-soft`, `--m-on-danger` | Errors, danger fills, and text on `--m-danger`. |
+| `--m-success`, `--m-warning` (and `-soft`) | States: success and warnings. |
 | `--m-focus`, `--m-selection` | The focus outline, selected text. |
 | `--m-selected-background`, `--m-selected-shadow` | Something selected or current, like a list's selected row or the taskbar's active window: a soft fill of the accent (`background`), pressed into its background by a faint outline and an inner shadow (`box-shadow`). |
 | `--m-gradient-bar`, `--m-gradient-raised`, `--m-gradient-accent` | Header and toolbar backgrounds; raised buttons; the main button. |

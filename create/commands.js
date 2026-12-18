@@ -209,9 +209,6 @@ const run = async (args, log = console.log) => {
                 });
                 log(describeInstall(details));
                 log(formatResult(details.check));
-                if (details.outside) {
-                    log(`Its text in localization.js wasn't checked yet: run \`node create check ${name}\`.`);
-                }
                 if (flags.includes('--default')) {
                     await helpers.setDefaultApp(name);
                     log(`${name} is now the default app.`);

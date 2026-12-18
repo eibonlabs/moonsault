@@ -69,7 +69,7 @@ test('a new app without the demo has none of the demo files', async (t) => {
         }
     }
     // the demo only adds files, apart from the few starter files it replaces
-    assert.deepEqual(replaced, ['api/services.js', 'components/Header/html.js', 'localization.js', 'pages/Home/html.js', 'routes.js']);
+    assert.deepEqual(replaced, ['api/services.js', 'assets/lib/libraries.json', 'components/Header/html.js', 'localization.js', 'pages/Home/html.js', 'routes.js']);
     for (const file of replaced) {
         assert.notEqual(fs.readFileSync(path.join(appDir, file), 'utf8'), fs.readFileSync(path.join(root, 'create/Demo', file), 'utf8'), `${file} is the demo version`);
     }

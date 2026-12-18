@@ -174,4 +174,4 @@ set itself by then is kept. Does nothing at the app's own address.
 Starts moonsault: works out which app to load (the body's
 data-app attribute), where it is, and its language, then loads its app.js.
 
-<sub>`src/lib/moonsault.js:292`</sub>
+<sub>`src/lib/moonsault.js:294`</sub>

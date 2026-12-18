@@ -40,13 +40,19 @@ const CONTRAST_PAIRS = [
     ['--m-text-faint', '--m-surface-sunken', 4.5],
     ['--m-accent', '--m-bg', 4.5],
     ['--m-accent', '--m-surface', 4.5],
+    ['--m-on-accent', '--m-accent', 4.5],
     ['--m-on-accent', '--m-gradient-accent', 4.5],
     ['--m-on-accent', '--m-gradient-accent-hover', 4.5],
+    ['--m-teal', '--m-bg', 4.5],
     ['--m-teal', '--m-surface', 4.5],
+    ['--m-violet', '--m-bg', 4.5],
     ['--m-violet', '--m-surface', 4.5],
+    ['--m-danger', '--m-bg', 4.5],
     ['--m-danger', '--m-surface', 4.5],
     ['--m-on-danger', '--m-danger', 4.5],
+    ['--m-success', '--m-bg', 4.5],
     ['--m-success', '--m-surface', 4.5],
+    ['--m-warning', '--m-bg', 4.5],
     ['--m-warning', '--m-surface', 4.5],
     ['--m-focus', '--m-bg', 3],
     ['--m-focus', '--m-surface', 3],
@@ -187,7 +193,17 @@ const readDefaultTheme = (source) => {
  * @returns {{r: number, g: number, b: number, a: number}|null} Null for anything else (gradients, `color-mix()`, names).
  */
 const parseColor = (value) => {
-    const hex = /^#([0-9a-f]{3,8})$/i.exec(value.trim());
+    const trimmed = value.trim().toLowerCase();
+    if (trimmed === 'white') {
+        return { r: 255, g: 255, b: 255, a: 1 };
+    }
+    if (trimmed === 'black') {
+        return { r: 0, g: 0, b: 0, a: 1 };
+    }
+    if (trimmed === 'transparent') {
+        return { r: 0, g: 0, b: 0, a: 0 };
+    }
+    const hex = /^#([0-9a-f]{3,8})$/i.exec(trimmed);
     if (hex) {
         let digits = hex[1];
         if (digits.length === 3 || digits.length === 4) {
@@ -199,10 +215,22 @@ const parseColor = (value) => {
         const channel = (index) => parseInt(digits.slice(index, index + 2), 16);
         return { r: channel(0), g: channel(2), b: channel(4), a: digits.length === 8 ? channel(6) / 255 : 1 };
     }
-    const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i.exec(value.trim());
+    const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i.exec(trimmed);
     if (rgb) {
         const alpha = rgb[4] === undefined ? 1 : rgb[4].endsWith('%') ? parseFloat(rgb[4]) / 100 : parseFloat(rgb[4]);
         return { r: Number(rgb[1]), g: Number(rgb[2]), b: Number(rgb[3]), a: alpha };
+    }
+    const hsl = /^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i.exec(trimmed);
+    if (hsl) {
+        const h = ((Number(hsl[1]) % 360) + 360) % 360;
+        const s = Math.min(100, Math.max(0, Number(hsl[2]))) / 100;
+        const l = Math.min(100, Math.max(0, Number(hsl[3]))) / 100;
+        const alpha = hsl[4] === undefined ? 1 : hsl[4].endsWith('%') ? parseFloat(hsl[4]) / 100 : parseFloat(hsl[4]);
+        const c = (1 - Math.abs(2 * l - 1)) * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = l - c / 2;
+        const [r1, g1, b1] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+        return { r: Math.round((r1 + m) * 255), g: Math.round((g1 + m) * 255), b: Math.round((b1 + m) * 255), a: alpha };
     }
     return null;
 };
@@ -452,8 +480,8 @@ const checkThemes = (siteDir = path.resolve('src')) => {
                 } else if (property.startsWith('--m-') && !known.has(property)) {
                     warning('theme-property', file, line, `${property} isn't a property of the Default theme (assets/css/theme.css), so nothing uses it. Check the spelling.`);
                 }
-                if (/url\(\s*['"]?\s*(https?:|\/\/)/i.test(value)) {
-                    error('theme-property', file, line, `${property} loads something from another server. Everything must come from the site: copy the file into assets/themes/ and use a relative url().`);
+                if (/url\(\s*['"]?\s*(?:[a-z][a-z0-9+.-]*:|\/\/|\/|\.\.(?:\/|\\|$))/i.test(value)) {
+                    error('theme-property', file, line, `${property} loads something from outside assets/themes/. Copy the file into assets/themes/ and use a relative url().`);
                 }
             }
         }

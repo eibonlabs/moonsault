@@ -1,6 +1,6 @@
 > This example is part of the demo. Create an app with `node create app NAME --demo` (or choose to include the demo in the menu or GUI) to get it.
 
-The [LookAtCursor](../../create/Demo/components/LookAtCursor) component allows you to wrap another component and have that component rotate to look at the cursor as it moves around.
+The `LookAtCursor` component (`create/Demo/components/LookAtCursor`) allows you to wrap another component and have that component rotate to look at the cursor as it moves around.
 
 Make sure that you `import` the LookAtCursor component in any page (or component) that is using it, like this:
 

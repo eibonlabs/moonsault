@@ -39,12 +39,29 @@ customElements.define(componentName, class extends HTMLElement {
         }
         this.render();
 
-        this.querySelector('.toggle').addEventListener('change', (event) => {
-            todoStore.update(this.dataset.id, { done: event.target.checked });
+        const errorEl = this.querySelector('.item-error');
+        const showError = (err) => {
+            errorEl.textContent = err?.message || moonsault.localization[moonsault.language]?.errorMessage || 'Could not update todo.';
+            errorEl.hidden = false;
+        };
+
+        this.querySelector('.toggle').addEventListener('change', async (event) => {
+            errorEl.hidden = true;
+            try {
+                await todoStore.update(this.dataset.id, { done: event.target.checked });
+            } catch (err) {
+                event.target.checked = this.dataset.done === 'true';
+                showError(err);
+            }
         });
 
-        this.querySelector('.delete').addEventListener('click', () => {
-            todoStore.remove(this.dataset.id);
+        this.querySelector('.delete').addEventListener('click', async () => {
+            errorEl.hidden = true;
+            try {
+                await todoStore.remove(this.dataset.id);
+            } catch (err) {
+                showError(err);
+            }
         });
 
         // navigate to the detail page with the id as a URL parameter

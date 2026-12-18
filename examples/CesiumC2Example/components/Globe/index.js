@@ -130,17 +130,18 @@ customElements.define(componentName, class extends HTMLElement {
 
     // connect component
     connectedCallback() {
-        if (!buildComponent(html, css, this)) {
-            return; // moved in the page: the globe is still there
+        if (buildComponent(html, css, this)) {
+            this.icons = new Map(); // symbols and trail colours, by kind and state
+            this.iconVersion = 1;
+            this.parts = new Map(); // track id -> { billboard, label, trail }
         }
-        this.icons = new Map(); // symbols and trail colours, by kind and state
-        this.iconVersion = 1;
-        this.parts = new Map(); // track id -> { billboard, label, trail }
         store.addEventListener('tick', this.update);
         store.addEventListener('select', this.onSelect);
         store.addEventListener('layers', this.update);
         document.addEventListener('moonsault:themechange', this.onThemeChange);
-        this.start();
+        if (!this.widget) {
+            this.start();
+        }
     }
 
     // disconnect component

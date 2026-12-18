@@ -41,8 +41,8 @@ c-item-table .number {
 }
 
 c-item-table .sku {
-    font-family: ui-monospace, monospace;
-    font-size: 13px;
+    font-family: var(--m-font-mono);
+    font-size: var(--m-font-size-sm);
 }
 `;
 

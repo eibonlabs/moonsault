@@ -24,11 +24,12 @@ const html = `
     </label>
     <p class="note-editor-meta"></p>
 </form>
-<dialog class="note-editor-confirm">
+<dialog class="note-editor-confirm" aria-labelledby="note-editor-confirm-title">
     <form method="dialog">
+        <h2 id="note-editor-confirm-title" data-localize="deleteNoteTitle">Delete note?</h2>
         <p class="note-editor-confirm-text"></p>
         <div class="note-editor-confirm-buttons">
-            <button value="cancel" data-localize="cancel">Cancel</button>
+            <button value="cancel" data-localize="cancel" autofocus>Cancel</button>
             <button value="delete" class="danger" data-localize="deleteNote">Delete</button>
         </div>
     </form>

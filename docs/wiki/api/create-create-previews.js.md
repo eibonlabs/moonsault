@@ -16,6 +16,25 @@ readers skip them, and the list has each one's name beside it.
 
 ## Exports
 
+### `goThrough(options)`
+
+Goes through an app once, and hands over a picture of each page and component.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `options` | `object` |  |
+| `options.appPath` | `string` | The app's address, e.g. `/apps/Todo/`. |
+| `options.components` | `object[]` | `{ name, tag, module }` for each. |
+| `options.pages` | `object[]` | `{ name, tag, route, module }` for each. |
+| `options.onPicture` | `function(object, (string\|null), string=): void` | Called with each part, its picture (null when there's none), and what to say instead. |
+| `options.signal` | `AbortSignal` | Stops it. |
+
+**Returns** `Promise<void>`
+
+**Throws** `Error`: If the app doesn't open, or it's stopped.
+
+<sub>`create/create/previews.js:210`</sub>
+
 ### `makePreviews(options)`
 
 Adds a preview to the start of each row of the app's lists. They stay empty
@@ -27,10 +46,11 @@ until `start` is called, since making them runs the app.
 | `options.appPath` | `string` | The app's address, e.g. `/apps/Todo/`. |
 | `options.components` | `{list: HTMLElement, parts: object[]}` | The list, whose children are the rows, and the component of each row: `{ name, tag, route, module }`. |
 | `options.pages` | `{list: HTMLElement, parts: object[]}` | The same for pages. |
+| `options.siteOrigin` (optional) | `string` | Origin serving the app (PORT) when different from this page. |
 
 **Returns** `{start: function(): void, stop: function(): void}`: `start` makes the previews, the first time it's called; `stop` ends that, for when another app is chosen.
 
-<sub>`create/create/previews.js:325`</sub>
+<sub>`create/create/previews.js:411`</sub>
 
 ### `showThemeSamples(list, names)`
 
@@ -43,7 +63,7 @@ Adds a sample of its theme, in light and in dark mode, to each row of a list.
 
 **Returns** `Promise<void>`
 
-<sub>`create/create/previews.js:465`</sub>
+<sub>`create/create/previews.js:555`</sub>
 
 ## Inside the module
 
@@ -120,25 +140,6 @@ canvas is empty at any other time.
 
 <sub>`create/create/previews.js:161`</sub>
 
-### `goThrough(options)`
-
-Goes through an app once, and hands over a picture of each page and component.
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `options` | `object` |  |
-| `options.appPath` | `string` | The app's address, e.g. `/apps/Todo/`. |
-| `options.components` | `object[]` | `{ name, tag, module }` for each. |
-| `options.pages` | `object[]` | `{ name, tag, route, module }` for each. |
-| `options.onPicture` | `function(object, (string\|null), string=): void` | Called with each part, its picture (null when there's none), and what to say instead. |
-| `options.signal` | `AbortSignal` | Stops it. |
-
-**Returns** `Promise<void>`
-
-**Throws** `Error`: If the app doesn't open, or it's stopped.
-
-<sub>`create/create/previews.js:210`</sub>
-
 ### `pictures`
 
 The pictures on the page, which follow the site's theme.
@@ -155,6 +156,25 @@ Shows a picture the way the site is now: in its theme, and light or dark.
 
 <sub>`create/create/previews.js:299`</sub>
 
+### `goThroughRemote(options)`
+
+Runs `goThrough` inside the site origin's read-only inspector frame so the
+app never executes on `CREATE_PORT`.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `options` | `object` |  |
+| `options.siteOrigin` | `string` | Origin serving the app (PORT). |
+| `options.appPath` | `string` | App path on `siteOrigin`, e.g. `/apps/Todo/`. |
+| `options.components` | `object[]` | Component descriptors. |
+| `options.pages` | `object[]` | Page descriptors. |
+| `options.onPicture` | `function(object, (string\|null), string=): void` | Picture callback. |
+| `options.signal` | `AbortSignal` | Abort signal. |
+
+**Returns** `Promise<void>`
+
+<sub>`create/create/previews.js:326`</sub>
+
 ### `readThemes(names)`
 
 Reads the values of every theme in both modes. A theme's rules are for a
@@ -166,7 +186,7 @@ whole page, so they're read in a frame that's a page of its own.
 
 **Returns** `Promise<Map<string, {light: Map<string, string>, dark: Map<string, string>}>>`
 
-<sub>`create/create/previews.js:401`</sub>
+<sub>`create/create/previews.js:491`</sub>
 
 ### `makeSample(values, mode)`
 
@@ -180,4 +200,4 @@ main button, and badges, styled like anything else on the page.
 
 **Returns** `HTMLElement`
 
-<sub>`create/create/previews.js:435`</sub>
+<sub>`create/create/previews.js:525`</sub>

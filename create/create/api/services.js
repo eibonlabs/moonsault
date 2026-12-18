@@ -17,9 +17,10 @@ const install = require('./services/install');
  * @param {object} app - the server's app, for registering routes (see the Backend Services wiki page)
  * @param {object} options
  * @param {object} options.services - runs the apps' backend services (server/app-services.js)
+ * @param {string} [options.siteDir] - the directory served to browsers (`public/` or `src/`)
  */
-const start = (app, { services }) => {
-    apps.start(app, { services });
+const start = (app, { services, siteDir } = {}) => {
+    apps.start(app, { services, siteDir });
     components.start(app);
     pages.start(app);
     check.start(app);

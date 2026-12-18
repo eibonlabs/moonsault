@@ -18,6 +18,8 @@ customElements.define(componentName, class extends HTMLElement {
     #saving = null;    // the save in progress
     #timer = 0;
     #emptyKey = 'chooseNote';
+    #statusKey = '';
+    #statusError = false;
 
     /**
      * Shows a note by its id, after saving the one shown. Shows a message
@@ -87,7 +89,7 @@ customElements.define(componentName, class extends HTMLElement {
             }
             this.#note = saved;
             if (!this.#dirty) {
-                this.#status(t('saved'));
+                this.#status('saved');
             }
             this.#showMeta();
             return { id, updated: saved.updated };
@@ -100,7 +102,7 @@ customElements.define(componentName, class extends HTMLElement {
                 this.#showConflict(err.note);
             } else {
                 console.error('Notes: the note could not be saved.', err);
-                this.#status(t('saveFailed'), true);
+                this.#status('saveFailed', true);
             }
             return null;
         }
@@ -110,9 +112,11 @@ customElements.define(componentName, class extends HTMLElement {
         return this.querySelector(`.note-editor-form [name="${name}"]`);
     }
 
-    #status(text, error = false) {
+    #status(key, error = false) {
+        this.#statusKey = key;
+        this.#statusError = error;
         const status = this.querySelector('.note-editor-status');
-        status.textContent = text;
+        status.textContent = key ? t(key) : '';
         status.classList.toggle('error', error);
     }
 
@@ -176,7 +180,7 @@ customElements.define(componentName, class extends HTMLElement {
     #edited = (event) => {
         this.#dirty = true;
         if (!this.#conflict) {
-            this.#status(t('saving'));
+            this.#status('saving');
             clearTimeout(this.#timer);
             this.#timer = setTimeout(() => this.save(), moonsault.config.saveDelay);
         }
@@ -215,6 +219,9 @@ customElements.define(componentName, class extends HTMLElement {
         if (this.#conflict) {
             this.querySelector('.note-editor-notice-text').textContent = t('changedElsewhere');
         }
+        if (this.#statusKey) {
+            this.#status(this.#statusKey, this.#statusError);
+        }
         this.#showMeta();
         this.#titleChanged();
     };
@@ -235,7 +242,7 @@ customElements.define(componentName, class extends HTMLElement {
             moonsault.navigate('#/notes', {});
         } catch (err) {
             console.error('Notes: the note could not be deleted.', err);
-            this.#status(t('deleteFailed'), true);
+            this.#status('deleteFailed', true);
         }
     }
 

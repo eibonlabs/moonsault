@@ -121,7 +121,7 @@ Blocked things show up as errors in the browser console. What libraries commonly
 | `img-src` with `data:` | The library uses images written into its code | `img-src 'self' data:` |
 | `worker-src` with `blob:` | The library starts web workers from generated code | `worker-src 'self' blob:` |
 
-Write down the policy each app needs (for example in its `config.js` or README) for whoever runs your web server.
+Write down the policy each app needs in its `index.html` with `<meta name="moonsault-csp" content="...">` (shown when people install the app; see [Installing an Application](Installing-an-Application.md#sharing-an-app)) and in its README for whoever runs your web server.
 
 ## Nothing From the Internet
 
@@ -175,7 +175,12 @@ import { buildComponent } from '../../../../lib/moonsault.js';
 import html from './html.js';
 import css from './css.js';
 
-// adds a stylesheet to the page once, and waits for it
+/**
+ * Adds a stylesheet to the page once, and waits for it.
+ *
+ * @param {string} href - The stylesheet URL.
+ * @returns {Promise<void>}
+ */
 const addStylesheet = (href) => new Promise((resolve) => {
     if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
         resolve();
@@ -189,7 +194,11 @@ const addStylesheet = (href) => new Promise((resolve) => {
     document.head.appendChild(link);
 });
 
-// Cesium is large, so it's loaded the first time a globe is shown
+/**
+ * Loads Cesium and its widget stylesheet the first time a globe is shown.
+ *
+ * @returns {Promise<object>} The Cesium module.
+ */
 const loadCesium = async () => {
     const Cesium = await import('../../assets/lib/cesium/index.js');
     await addStylesheet(Cesium.buildModuleUrl('Widgets/widgets.css'));

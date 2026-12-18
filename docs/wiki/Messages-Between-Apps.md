@@ -19,6 +19,7 @@ import { desktop } from '../../../../lib/messages.js';
 | `await desktop.ready` | `true` once a desktop has welcomed the app, `false` if it isn't in one (after about 2 seconds, or at once when it isn't in an iframe). |
 | `desktop.inWindow` | `true` when the app is in a desktop's window (after `ready`). |
 | `desktop.origin` | The desktop's origin, e.g. `https://desktop.example.internal`. |
+| `desktop.windowId` | The unique id assigned to this app's window by the desktop (after `ready`), or `null`. |
 | `desktop.publish(topic, data)` | Sends data to every *other* app that subscribes to the topic. |
 | `desktop.subscribe(topic, callback)` | Calls `callback(data, from, topic)` for each message on the topic. `sensors:*` gets every topic that starts with `sensors:`. Returns a function that stops it. |
 | `desktop.handle(topic, handler)` | Answers requests on the topic: `handler(data, from)` returns the answer (or a promise of it); an error it throws goes back to the app that asked. Returns a function that stops it. |

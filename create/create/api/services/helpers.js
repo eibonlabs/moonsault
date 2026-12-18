@@ -692,19 +692,31 @@ const declarationLines = (values, indent) => [...values].map(([name, value]) => 
 /** Built-in themes shipped with moonsault; the GUI editor protects them from being overwritten. */
 const BUILT_IN_THEMES = new Set(['default', 'slate', 'forest', 'night-ops']);
 
+/** Characters or sequences that must never appear in a theme custom property value. */
+const UNSAFE_CSS_VALUE = /[;{}\r\n\0]|\/\*|\*\/|@import\b/i;
+
+/** URLs in theme values may only point to relative files inside `assets/themes/`. */
+const UNSAFE_THEME_URL = /url\(\s*['"]?\s*(?:[a-z][a-z0-9+.-]*:|\/\/|\/|\.\.(?:\/|\\|$))/i;
+
 /**
- * Turns a plain object or Map into a Map of known `--m-*` properties.
+ * Turns a plain object or Map into a Map of known `--m-*` properties, rejecting
+ * values that contain CSS injection tokens or non-local URLs.
  *
  * @param {Map<string, string>|Record<string, string>|undefined} input - Values to normalize.
  * @param {Set<string>} allowed - Allowed property names.
  * @returns {Map<string, string>}
+ * @throws {Error} If any property value isn't valid theme CSS.
  */
 const filterThemeValues = (input, allowed) => {
     const entries = input instanceof Map ? [...input] : Object.entries(input || {});
     const result = new Map();
     for (const [key, value] of entries) {
         if (allowed.has(key) && typeof value === 'string' && value.trim() !== '') {
-            result.set(key, value.trim().replace(/\s+/g, ' '));
+            const normalized = value.trim().replace(/\s+/g, ' ');
+            if (UNSAFE_CSS_VALUE.test(value) || UNSAFE_THEME_URL.test(normalized)) {
+                throw new Error(`The value for ${key} isn't valid CSS for a theme.`);
+            }
+            result.set(key, normalized);
         }
     }
     return result;

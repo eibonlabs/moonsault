@@ -1,15 +1,15 @@
-/*
- * A small HTML sanitizer for the markdown component.
+/**
+ * @module docs/wiki/viewer/sanitize
+ * @description A small HTML sanitizer for the wiki viewer.
  *
- * Markdown can contain raw HTML, so a markdown file (especially one loaded from
- * another site) could include things like <script> tags or onerror handlers.
- * This removes everything that isn't on the allowlists below before the HTML is
- * added to the page.
+ * Markdown can contain raw HTML, so a markdown file could include things like
+ * `<script>` tags or `onerror` handlers. This removes everything that isn't on
+ * the allowlists below before the HTML is added to the page.
  *
  * - Allowed elements are kept with only their allowed attributes.
  * - Dangerous elements (and everything inside them) are removed.
  * - Any other element is replaced by its children, so its text is kept.
- * - Links and images may only use http, https, mailto, or relative URLs.
+ * - Links and images may only use `http`, `https`, `mailto`, or relative URLs.
  */
 
 const ALLOWED_TAGS = new Set([
@@ -42,6 +42,8 @@ const URL_ATTRIBUTES = new Set(['href', 'src']);
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 
 /**
+ * Checks whether a URL uses an allowed protocol (http, https, mailto, or relative).
+ *
  * @param {string} value - A URL from an href or src attribute.
  * @returns {boolean} True when the URL is safe to keep.
  */
@@ -55,6 +57,8 @@ const isSafeUrl = (value) => {
 };
 
 /**
+ * Strips disallowed attributes and hardens task-list checkboxes and links on an element.
+ *
  * @param {Element} element - Element whose attributes are cleaned.
  */
 const cleanAttributes = (element) => {

@@ -1,8 +1,0 @@
-{
-    "cesium": {
-        "version": "1.148.1",
-        "license": "Apache-2.0 (assets/lib/cesium/LICENSE.md)",
-        "source": "npm package cesium, the Build/Cesium folder: index.js (the ES module), Assets, ThirdParty, Widgets, Workers, and LICENSE.md. Cesium.js and index.cjs (the UMD and CommonJS builds) are left out, since the app doesn't use them",
-        "changes": "index.js: Knockout's global lookup uses globalThis instead of eval(\"this\"), so Cesium loads under a Content Security Policy without 'unsafe-eval'"
-    }
-}

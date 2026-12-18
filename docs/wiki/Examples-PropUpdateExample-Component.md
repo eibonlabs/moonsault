@@ -1,8 +1,8 @@
 > This example is part of the demo. Create an app with `node create app NAME --demo` (or choose to include the demo in the menu or GUI) to get it.
 
-The [PropUpdateExample](../../create/Demo/components/PropUpdateExample) component is an example of how to set props (attributes) on your web component, and have that trigger a render with new data. 
+The `PropUpdateExample` component (`create/Demo/components/PropUpdateExample`) is an example of how to set props (attributes) on your web component, and have that trigger a render with new data.
 
-In the [html.js](../../create/Demo/components/PropUpdateExample/html.js) of this component, you'll see that we have a button element for setting the prop (which will hold the current time):
+In `html.js` (`create/Demo/components/PropUpdateExample/html.js`), you'll see that we have a button element for setting the prop (which will hold the current time):
 
 ```
 <button class="set-data">Set Value on "data-current-time"</button>
@@ -14,7 +14,7 @@ and a div for displaying the updated value:
 <div class="data-current-time">No Data</div>
 ```
 
-In our [index.js](../../create/Demo/components/PropUpdateExample/index.js), in the `connectedCallback()` method, we've got an event listener set up for our button:
+In `index.js` (`create/Demo/components/PropUpdateExample/index.js`), in the `connectedCallback()` method, we've got an event listener set up for our button:
 
 ```
 const thisComponent = this;
@@ -42,8 +42,11 @@ Web components have a built in method called `attributeChangedCallback()`. This 
 // is changed.
 attributeChangedCallback(name, oldValue, newValue) {
     // find an element with a class name that matches the prop that has changed.
-    // set the value.
-    this.querySelector(`.${name}`).textContent = newValue;
+    // set the value (if the component has already been built).
+    const target = this.querySelector(`.${name}`);
+    if (target) {
+        target.textContent = newValue;
+    }
 }
 ```
 When the `data-current-time` attribute is modified on the web component, the `attributeChangedCallback()` method is called, and we then just use a querySelector to find an element with a matching class name, and set the value. This is a simplified example, but you could have something more complex that branches off to other methods based on the name that is received by the `attributeChangedCallback()` method.

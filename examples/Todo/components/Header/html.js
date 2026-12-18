@@ -1,8 +1,8 @@
 const html = `
 <header>
-    <h1 data-localize="appTitle">Todo</h1>
-    <h2>Navigation</h2>
-    <nav>
+    <p class="app-title" data-localize="appTitle">Todo</p>
+    <h2 id="todo-nav-heading" data-localize="navLabel">Navigation</h2>
+    <nav aria-labelledby="todo-nav-heading">
         <a href="#/home" data-localize="navAll">All</a>
         <a href="#/active" data-localize="navActive">Active</a>
         <a href="#/completed" data-localize="navCompleted">Completed</a>

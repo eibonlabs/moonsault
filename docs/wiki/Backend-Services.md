@@ -1,6 +1,6 @@
 Each application can define backend services (API endpoints) that run on the moonsault development server. They are useful for mocking up endpoints while you build your front end, or for small amounts of server side logic during development.
 
-**Backend services only run on the moonsault development server.** If you deploy the static contents of `public/` (see [Deployment](Deployment.md)), these endpoints will not exist, and you will need to provide them from your real backend.
+**Static deployments don't include backend services.** If you deploy the static contents of `public/` to another web server (see [Deployment](Deployment.md)), these endpoints will not exist and must come from your real backend. To run moonsault's Node.js backend services in production alongside `public/`, use `npm run start:prod` (`node server/server.js --prod`), which disables moonsault create, `/apps/`, `/wiki/`, and `/api/docs/`.
 
 ## Where Services Live
 
@@ -152,7 +152,7 @@ module.exports = { start };
 
 When `services.js` starts other files, pass `dataDir` on (`notes.start(app, appName, { dataDir })`). For more than one kind of data, use a file or a sub-folder for each (`data/notes/`, `data/inventory.json`). The Notes example (`examples/Notes`) keeps one file per note in `data/notes/`, and Inventory (`examples/Inventory`) keeps `data/inventory.json`, which starts as a copy of its sample data; stop the service, delete it, and start the service to start again.
 
-Services only run on the development server, so the data stays in `src/apps/APP_NAME/data/` wherever the server runs, also when it serves the built `public/`. To start an app fresh, stop its service in moonsault create, delete its `data` folder, and start it again.
+When running moonsault's server (development or `npm run start:prod`), the data stays in `src/apps/APP_NAME/data/`, even when serving the built `public/`. To start an app fresh, stop its service in moonsault create, delete its `data` folder, and start it again.
 
 ## The Server API
 
@@ -227,11 +227,11 @@ The same endpoints are at `/api/docs/endpoints.json`, and as an [OpenAPI](https:
 
 ## Things to Know
 
-- **Your service source code is not served to the browser.** It isn't copied to `public/`, and the server also returns `403 Forbidden` for any request for a `.js`, `.cjs`, or `.mjs` file (or its `.map`) inside a directory named `api`. Because of this, don't end an endpoint's URL with `.js`.
+- **Your service source code is not served to the browser.** It isn't copied to `public/`, and the server also returns `403 Forbidden` for any request for a `.js`, `.cjs`, or `.mjs` file (or its `.map`) inside an app's `apps/APP_NAME/api/` directory (a component named `Api` is not affected). Because of this, don't end an endpoint's URL with `.js`.
 - **Static data files are served.** JSON, XML, and CSV files placed in an app's `api` directory are copied to `public/` and can be requested directly, which is handy for mock data.
 - **Reading files from a service.** A service can read files next to it with `__dirname`, e.g. `path.join(__dirname, '../seed.json')`. Because services run from `src/apps`, these are the files in `src/apps`. Files it writes go in the app's data folder instead (see [Keeping Data](#keeping-data)).
 - **The data folder is private.** Nothing in `src/apps/APP_NAME/data/` is served or built, so an app can't link to it; a service sends what the browser should see.
-- **The development server is not a production server.** By default it only accepts connections from your own computer. See [Development Server and Security](Development-Server-and-Security.md).
+- **The development server is not a production server.** By default it only accepts connections from your own computer and hosts moonsault create. To serve `public/` and backend services in production without dev tools, use `npm run start:prod` (see [Deployment](Deployment.md#deploying-with-backend-services-npm-run-startprod) and [Development Server and Security](Development-Server-and-Security.md)).
 
 ## Settings and Secrets
 

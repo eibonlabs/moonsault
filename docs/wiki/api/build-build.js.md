@@ -62,7 +62,7 @@ Builds public/ from src/.
 
 **Throws** `Error`: If the source folder doesn't exist.
 
-<sub>`build/build.js:152`</sub>
+<sub>`build/build.js:153`</sub>
 
 ## Inside the module
 
@@ -114,13 +114,13 @@ Writes a file only if its contents changed.
 
 **Returns** `Promise<boolean>`: True if it was written.
 
-<sub>`build/build.js:128`</sub>
+<sub>`build/build.js:129`</sub>
 
-### `copyingHost`
+### `COPYING_URL`
 
 URL used to ask the dev server whether moonsault create is copying an app.
 
-<sub>`build/build.js:213`</sub>
+<sub>`build/build.js:218`</sub>
 
 ### `isCreateCopying()`
 
@@ -130,7 +130,7 @@ copied through the GUI.
 
 **Returns** `Promise<boolean>`
 
-<sub>`build/build.js:225`</sub>
+<sub>`build/build.js:227`</sub>
 
 ### `watch()`
 
@@ -139,4 +139,4 @@ moonsault create is copying an app.
 
 **Returns** `Promise<void>`: Resolves after the first build, once watching has started.
 
-<sub>`build/build.js:240`</sub>
+<sub>`build/build.js:242`</sub>

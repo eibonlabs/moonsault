@@ -16,8 +16,11 @@ customElements.define(componentName, class extends HTMLElement {
     // is changed.
     attributeChangedCallback(name, oldValue, newValue) {
         // find an element with a class name that matches the prop that has changed.
-        // set the value.
-        this.querySelector(`.${name}`).textContent = newValue;
+        // set the value (if the component has already been built).
+        const target = this.querySelector(`.${name}`);
+        if (target) {
+            target.textContent = newValue;
+        }
     }
 
     // connect component

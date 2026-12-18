@@ -87,12 +87,13 @@ app runs as it does for anyone who opens those pages, without parameters.
 | `options` (optional) | `object` |  |
 | `options.onPage` (optional) | `function(string, number, number): void` | Called before each page: its route, its number (from 1), and how many there are. |
 | `options.signal` (optional) | `AbortSignal` | Stops the test. |
+| `options.siteOrigin` (optional) | `string` | Origin serving the app (PORT) when different from this page. |
 
 **Returns** `Promise<{problems: AccessibilityProblem[], errors: number, warnings: number, pages: string[], untested: string[], unsure: string[]}>`: A problem found more than once (in a list, or a header on every page) is there once, with all of its `pages`. `untested` has the routes that didn't show their page, and `unsure` where the text is that has to be looked at.
 
 **Throws** `Error`: If the app doesn't open, or the test is stopped.
 
-<sub>`create/create/accessibility.js:713`</sub>
+<sub>`create/create/accessibility.js:775`</sub>
 
 ## Inside the module
 
@@ -379,6 +380,23 @@ changed in the frame, not for the site.
 **Returns** `{problems: AccessibilityProblem[], unsure: string[]}`
 
 <sub>`create/create/accessibility.js:670`</sub>
+
+### `testAppRemote(siteOrigin, appPath, [options])`
+
+Runs `testApp` inside the site origin's read-only inspector frame so the app
+never executes on `CREATE_PORT`.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `siteOrigin` | `string` | Origin serving the app (PORT). |
+| `appPath` | `string` | App path on `siteOrigin`, e.g. `/apps/Todo/`. |
+| `options` (optional) | `object` |  |
+| `options.onPage` (optional) | `function(string, number, number): void` |  |
+| `options.signal` (optional) | `AbortSignal` |  |
+
+**Returns** `Promise<{problems: AccessibilityProblem[], errors: number, warnings: number, pages: string[], untested: string[], unsure: string[]}>`
+
+<sub>`create/create/accessibility.js:709`</sub>
 
 ## Types
 

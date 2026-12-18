@@ -154,7 +154,20 @@ const readApp = (appsDirectory, appName) => {
             example = exampleFor(body[0].type, types);
         } else if (body.length > 0) {
             example = Object.fromEntries(body.filter((field) => field.name)
-                .map((field) => [field.name, field.defaultValue ? field.defaultValue.replace(/^['"]|['"]$/g, '') : exampleFor(field.type, types)]));
+                .map((field) => {
+                    if (!field.defaultValue) {
+                        return [field.name, exampleFor(field.type, types)];
+                    }
+                    const raw = field.defaultValue.trim();
+                    const type = String(field.type || '').toLowerCase();
+                    if ((type === 'boolean' || type === 'bool') && (raw === 'true' || raw === 'false')) {
+                        return [field.name, raw === 'true'];
+                    }
+                    if ((type === 'number' || type === 'integer' || type === 'int') && /^-?\d+(?:\.\d+)?$/.test(raw)) {
+                        return [field.name, Number(raw)];
+                    }
+                    return [field.name, raw.replace(/^['"]|['"]$/g, '')];
+                }));
         }
         result.endpoints.push({
             method,

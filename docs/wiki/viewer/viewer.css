@@ -7,8 +7,11 @@
 
 html {
     min-height: 100%;
-    color-scheme: light dark;
     background: var(--m-backdrop, Canvas) fixed;
+}
+
+html.no-theme {
+    color-scheme: light dark;
 }
 
 body {
@@ -231,7 +234,11 @@ m-site-bar:not(:defined) {
     color: var(--m-text-muted, GrayText);
 }
 
-/* without the theme (the wiki served on its own), plain styles for code and tables */
+/* without the theme (the wiki served on its own), plain styles for code, inputs, and tables */
+.no-theme #page-filter {
+    box-sizing: border-box;
+}
+
 .no-theme :is(code, pre) {
     font-family: ui-monospace, Menlo, Consolas, monospace;
     font-size: 0.9em;

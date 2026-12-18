@@ -80,41 +80,41 @@ const CSS = `
     color: var(--m-text);
     font-family: var(--m-font);
 }
-:where(m-site-bar) .m-site-bar-brand {
+:where(m-site-bar .m-site-bar-brand) {
     margin: 0;
     font-size: var(--m-font-size-lg);
     font-weight: var(--m-font-weight-strong);
     white-space: nowrap;
 }
-:where(m-site-bar) .m-site-bar-brand span {
+:where(m-site-bar .m-site-bar-brand span) {
     color: var(--m-text-faint);
     font-weight: normal;
 }
-:where(m-site-bar) nav {
+:where(m-site-bar nav) {
     display: flex;
     flex: 1;
     flex-wrap: wrap;
     gap: var(--m-space-1);
     min-width: 0;
 }
-:where(m-site-bar) nav a {
+:where(m-site-bar nav a) {
     padding: 4px var(--m-space-3);
     border-radius: var(--m-radius-sm);
     color: var(--m-text-muted);
     text-decoration: none;
     white-space: nowrap;
 }
-:where(m-site-bar) nav a:hover {
+:where(m-site-bar nav a:hover) {
     background: var(--m-hover);
     color: var(--m-text);
 }
 /* the page being shown: pressed in, like the theme's other selected things */
-:where(m-site-bar) nav a[aria-current="page"] {
+:where(m-site-bar nav a[aria-current="page"]) {
     background: var(--m-selected-background);
     box-shadow: var(--m-selected-shadow);
     color: var(--m-accent);
 }
-:where(m-site-bar) .m-site-bar-site {
+:where(m-site-bar .m-site-bar-site) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -128,7 +128,7 @@ const CSS = `
     text-decoration: none;
     white-space: nowrap;
 }
-:where(m-site-bar) .m-site-bar-site:hover {
+:where(m-site-bar .m-site-bar-site:hover) {
     border-color: var(--m-accent);
     color: var(--m-accent);
 }
@@ -138,11 +138,11 @@ const CSS = `
         gap: var(--m-space-2);
         padding: var(--m-space-2) var(--m-space-3);
     }
-    :where(m-site-bar) nav {
+    :where(m-site-bar nav) {
         order: 3;
         flex-basis: 100%;
     }
-    :where(m-site-bar) .m-site-bar-brand {
+    :where(m-site-bar .m-site-bar-brand) {
         flex: 1;
     }
 }

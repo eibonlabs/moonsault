@@ -38,6 +38,7 @@ const prod = process.argv.includes('--prod');
 const source = !prod && process.argv.includes('--src') ? 'src' : 'public';
 
 const serveAppFrom = path.resolve(source);
+const srcDirectory = path.resolve('src');
 // backend services run straight from the source; they aren't copied to public/
 const appsDirectory = path.resolve('src', 'apps');
 const serveDocsFrom = path.resolve('docs');
@@ -49,19 +50,55 @@ const serveCreateFrom = path.resolve('create');
 // tool that uses inline scripts and styles.
 const csp = process.env.CSP === 'strict' ? "default-src 'self'" : process.env.CSP;
 
+/** Valid hostname (DNS label sequence) or IPv4/IPv6 literal for Host headers. */
+const VALID_HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*|[0-9a-f:.]+)$/i;
+
 /**
- * Extracts the lowercase hostname from a Host header (handles IPv6 brackets).
+ * Extracts and validates the lowercase hostname from a Host header (handles IPv6 brackets).
+ * Returns an empty string if the header is missing or malformed.
  *
  * @param {string} header
  * @returns {string}
  */
 const hostNameFrom = (header) => {
   const value = String(header || '').trim().toLowerCase();
+  let name;
   if (value.startsWith('[')) {
     const end = value.indexOf(']');
-    return end === -1 ? '' : value.slice(1, end);
+    if (end === -1) {
+      return '';
+    }
+    const rest = value.slice(end + 1);
+    if (rest && !/^:\d+$/.test(rest)) {
+      return '';
+    }
+    name = value.slice(1, end);
+  } else {
+    const parts = value.split(':');
+    if (parts.length > 2 || (parts.length === 2 && !/^\d+$/.test(parts[1]))) {
+      return '';
+    }
+    name = parts[0];
   }
-  return value.split(':')[0];
+  if (!name || !VALID_HOST.test(name) || name.includes('..')) {
+    return '';
+  }
+  return name;
+};
+
+/**
+ * Normalizes a `Host` header value (stripping default HTTP port `:80`) so it
+ * matches `new URL(origin).host` consistently.
+ *
+ * @param {string} header
+ * @returns {string}
+ */
+const normalizedHostHeader = (header) => {
+  try {
+    return new URL(`http://${String(header || '').trim()}`).host.toLowerCase();
+  } catch {
+    return '';
+  }
 };
 
 /**
@@ -104,7 +141,7 @@ const openBind = host === '0.0.0.0' || host === '::';
 const applySecurityMiddleware = (targetApp) => {
   targetApp.use((req, res, next) => {
     const reqHost = hostNameFrom(req.headers.host);
-    if (!openBind && (!reqHost || !allowedHosts.has(reqHost))) {
+    if (!reqHost || (!openBind && !allowedHosts.has(reqHost))) {
       res.status(403).type('txt').send('Forbidden');
       return;
     }
@@ -122,7 +159,8 @@ const applySecurityMiddleware = (targetApp) => {
         } catch {
           originHost = '';
         }
-        if (!originHost || originHost !== String(req.headers.host || '').toLowerCase()) {
+        const requestHost = normalizedHostHeader(req.headers.host);
+        if (!originHost || !requestHost || originHost !== requestHost) {
           res.status(403).type('txt').send('Forbidden');
           return;
         }
@@ -167,11 +205,34 @@ app.use(services.handle);
 if (!prod) {
   apiDocs.start(app, { appsDirectory });
 }
-appsIndex.start(app, serveAppFrom);
+appsIndex.start(app, serveAppFrom, { html: !prod });
 app.use(serveStatic(serveAppFrom, { allow: (rel) => !isServerOnlyPath(rel) }));
 if (!prod) {
   app.get('/docs/', (req, res) => res.redirect(301, '/wiki/#api/Home'));
   app.use(serveStatic(serveDocsFrom));
+  // Read-only inspector and preview host on the site origin so previews and
+  // accessibility tests run apps on PORT rather than same-origin with /create/api/* on CREATE_PORT.
+  const inspectDir = path.join(serveCreateFrom, 'create');
+  const inspectFiles = new Set([
+    'inspect.html', 'inspect.js', 'preview.html', 'preview.js', 'preview.css',
+    'app-frame.js', 'previews.js', 'accessibility.js',
+  ]);
+  app.get('/__moonsault_inspect__/config.json', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ createOrigin: originForPort(req, createPort) });
+  });
+  app.get('/__moonsault_inspect__/', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.type('html').send(fs.readFileSync(path.join(inspectDir, 'inspect.html'), 'utf8'));
+  });
+  app.get('/__moonsault_inspect__/:file', (req, res, next) => {
+    const file = req.params.file;
+    if (!inspectFiles.has(file)) {
+      return next();
+    }
+    res.set('Cache-Control', 'no-store');
+    res.type(path.extname(file)).send(fs.readFileSync(path.join(inspectDir, file)));
+  });
 }
 // Redirect /create on the site port to moonsault create's own origin; /create/api/* is never hosted here
 /**
@@ -200,14 +261,15 @@ if (!prod) {
 app.use(services.explain);
 
 // ---- 2. moonsault create server (CREATE_PORT, isolated origin) ----
+// Apps and app backend services are never served on CREATE_PORT, so no app can
+// run same-origin with /create/api/*.
 let createServerApp = null;
 if (!prod) {
   createServerApp = createApp();
   applySecurityMiddleware(createServerApp);
-  createServerApp.use(services.handle);
   createServerApp.get('/create/api/site', (req, res) => res.json({ origin: originForPort(req, port), port }));
   const createServices = require(path.join(serveCreateFrom, 'create', 'api', 'services.js'));
-  createServices.start(createServerApp, { services });
+  createServices.start(createServerApp, { services, siteDir: serveAppFrom });
   const serveCreateStatic = serveStatic(serveCreateFrom, {
     allow: (rel) => {
       const normalized = rel.split(path.sep).join('/').toLowerCase();
@@ -223,19 +285,27 @@ if (!prod) {
   });
   // Redirect site navigation links from the create origin back to the site port
   createServerApp.get('/', (req, res) => res.redirect(302, `${originForPort(req, port)}/`));
-  createServerApp.get('/apps/apps.json', (req, res) => {
-    res.set('Cache-Control', 'no-store');
-    res.type('json').send(appsIndex.renderAppsJson(path.join(serveAppFrom, 'apps')));
-  });
   createServerApp.get('/apps', (req, res) => res.redirect(302, `${originForPort(req, port)}/apps/`));
   createServerApp.get('/apps/', (req, res) => res.redirect(302, `${originForPort(req, port)}/apps/`));
   createServerApp.get('/wiki', (req, res) => res.redirect(302, `${originForPort(req, port)}/wiki/`));
   createServerApp.get('/wiki/', (req, res) => res.redirect(302, `${originForPort(req, port)}/wiki/`));
   createServerApp.get('/api/docs', (req, res) => res.redirect(302, `${originForPort(req, port)}/api/docs/`));
   createServerApp.get('/api/docs/', (req, res) => res.redirect(302, `${originForPort(req, port)}/api/docs/`));
-  // Static files for previews and accessibility checks
-  createServerApp.use(serveStatic(serveAppFrom, { allow: (rel) => !isServerOnlyPath(rel) }));
-  createServerApp.use(services.explain);
+  // Framework assets & themes for the create UI and theme samples (never /apps/*)
+  createServerApp.use((req, res, next) => {
+    const clean = canonicalPath(req.path);
+    if (clean && (/^\/assets\/themes\//i.test(clean) || /^\/assets\/css\/theme\.css$/i.test(clean))) {
+      res.set('Cache-Control', 'no-store');
+    }
+    next();
+  });
+  const serveCreateAssets = serveStatic(srcDirectory, {
+    allow: (rel) => {
+      const normalized = rel.split(path.sep).join('/').toLowerCase();
+      return normalized === 'favicon.png' || normalized.startsWith('assets/') || normalized.startsWith('lib/');
+    },
+  });
+  createServerApp.use(serveCreateAssets);
 }
 
 /**
@@ -259,10 +329,11 @@ const listenOn = (targetApp, listenPort, onListening) => {
   return srv;
 };
 
+const servers = [];
 if (createServerApp) {
-  listenOn(createServerApp, createPort);
+  servers.push(listenOn(createServerApp, createPort));
 }
-listenOn(app, port, () => {
+servers.push(listenOn(app, port, () => {
   console.log('');
   if (!prod && (!fs.existsSync(appsDirectory) || !fs.readdirSync(appsDirectory, { withFileTypes: true }).some((entry) => entry.isDirectory()))) {
     console.log(`You haven't created an app yet!\n\nGo to http://${host}:${createPort}/create/ or run 'node create' from the command line to create an app.\n`);
@@ -273,15 +344,15 @@ listenOn(app, port, () => {
   if (csp) {
     console.log(`Content-Security-Policy: ${csp}`);
   }
-  console.log(`Apps: http://${host}:${port}/apps/`);
   if (prod) {
-    console.log('Production mode: moonsault create, the wiki, and the API explorer are disabled.');
+    console.log('Production mode: moonsault create, /apps/, the wiki, and the API explorer are disabled.');
   } else {
+    console.log(`Apps: http://${host}:${port}/apps/`);
     console.log(`Create apps: http://${host}:${createPort}/create/`);
     console.log(`Wiki: http://${host}:${port}/wiki/`);
     console.log(`API explorer: http://${host}:${port}/api/docs/`);
   }
-});
+}));
 
 // let the services finish what they're doing (like saving a file) before exiting;
 // a second Ctrl+C doesn't wait. (With npm run start, one Ctrl+C arrives twice:
@@ -296,6 +367,9 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
       return;
     }
     exitingSince = Date.now();
+    for (const srv of servers) {
+      srv.close();
+    }
     services.stopAll().finally(() => process.exit(0));
   });
 }

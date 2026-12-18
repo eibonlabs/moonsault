@@ -1,9 +1,9 @@
-/*
- * The API explorer at /api/docs/ (served by server/api-docs.js): lists the
- * endpoints from endpoints.json, one app at a time (chosen in the sidebar, or
- * all of them), shows what each one takes and sends back, and sends requests
- * to try them. Text from the comments is always added as text,
- * never as HTML.
+/**
+ * @module server/api-docs/explorer
+ * @description The API explorer at `/api/docs/` (served by `server/api-docs.js`):
+ * lists the endpoints from `endpoints.json`, one app at a time (chosen in the
+ * sidebar, or all of them), shows what each one takes and sends back, and sends
+ * requests to try them. Text from the comments is always added as text, never as HTML.
  */
 
 const list = document.querySelector('#list');
@@ -140,10 +140,11 @@ const show = (...parts) => {
 
 /** Fills the app picker: each app with how many endpoints it has, then all of them. */
 const fillPicker = () => {
-    picker.replaceChildren(
-        ...data.apps.map((app) => el('option', { value: app.name }, `${app.name} (${app.endpoints.length})`)),
-        data.apps.length > 1 ? el('option', { value: ALL_APPS }, 'All apps') : null,
-    );
+    const options = data.apps.map((app) => el('option', { value: app.name }, `${app.name} (${app.endpoints.length})`));
+    if (data.apps.length > 1) {
+        options.push(el('option', { value: ALL_APPS }, 'All apps'));
+    }
+    picker.replaceChildren(...options);
     picker.disabled = data.apps.length === 0;
 };
 

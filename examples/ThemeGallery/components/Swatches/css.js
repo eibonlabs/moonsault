@@ -70,9 +70,13 @@ c-swatches[data-kind="text"] .preview {
     font-weight: var(--m-font-weight-strong);
 }
 
-/* text on the accent is shown on the accent */
+/* text on the accent or danger is shown on its matching background */
 c-swatches[data-kind="text"] .preview.on-accent {
     background: var(--m-gradient-accent);
+}
+
+c-swatches[data-kind="text"] .preview.on-danger {
+    background: var(--m-danger);
 }
 
 c-swatches[data-kind="gradient"] .preview {

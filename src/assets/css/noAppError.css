@@ -1,6 +1,6 @@
 /* the welcome screen, shown when the site has no default app yet
    (lib/welcome.js). Colours come from the theme (theme.css) */
-html {
+:where(html) {
     height: 100%;
 }
 
@@ -87,15 +87,4 @@ html {
 
 .noAppErrorMessage .noAppErrorMessagePanel .noAppErrorMessageActions a:hover {
     border-color: var(--m-accent);
-}
-
-.noAppErrorMessage .noAppErrorMessagePanel .noAppErrorMessageActions button:disabled {
-    cursor: progress;
-}
-
-.noAppErrorMessage .noAppErrorMessagePanel .noAppErrorMessageStatus {
-    padding: 0 var(--m-space-5) var(--m-space-3);
-    color: var(--m-accent);
-    font-size: var(--m-font-size);
-    font-weight: normal;
 }

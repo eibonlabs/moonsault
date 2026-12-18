@@ -13,9 +13,10 @@ c-header header {
     padding: 0 var(--m-space-5);
 }
 
-c-header h1 {
+c-header .app-title {
     margin: 0;
     font-size: var(--m-font-size-lg);
+    font-weight: var(--m-font-weight-strong);
     letter-spacing: 0;
 }
 

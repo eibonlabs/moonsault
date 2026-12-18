@@ -45,6 +45,9 @@ const MODE_STORAGE_KEY = 'moonsault:mode';
 /** The modes. */
 const MODES = ['system', 'light', 'dark'];
 
+/** The site's themes (may be refreshed when moonsault create adds a theme). */
+let availableThemes = [...siteThemes];
+
 /** The names of the site's themes, in the order of themes.js. */
 const THEME_NAMES = siteThemes.map((theme) => theme.name);
 
@@ -66,6 +69,24 @@ const normalizeMode = (value) => (MODES.includes(value) ? value : 'system');
  * @returns {string} A theme's name.
  */
 const normalizeTheme = (value) => (THEME_NAMES.includes(value) ? value : DEFAULT_THEME);
+
+/**
+ * Reloads the site's themes from `themes.js` (e.g. after moonsault create adds
+ * a new theme) and updates every `<m-theme-switch>` on the page.
+ *
+ * @returns {Promise<object[]>} The updated theme list.
+ */
+const reloadThemes = async () => {
+    const fresh = await import(`../assets/themes/themes.js?t=${Date.now()}`);
+    if (Array.isArray(fresh.themes)) {
+        availableThemes = [...fresh.themes];
+        THEME_NAMES.splice(0, THEME_NAMES.length, ...availableThemes.map((theme) => theme.name));
+        if (hasDocument) {
+            announce();
+        }
+    }
+    return availableThemes;
+};
 
 const hasDocument = typeof document !== 'undefined';
 // Previews and accessibility tests run apps in a hidden frame with this attribute
@@ -166,7 +187,7 @@ const getScheme = () => {
  *
  * @returns {Array<{name: string, label: (string|object)}>}
  */
-const getThemes = () => siteThemes.map((theme) => ({ ...theme }));
+const getThemes = () => availableThemes.map((theme) => ({ ...theme }));
 
 /**
  * Shows the current choices on the page, with the `data-theme` and
@@ -306,7 +327,7 @@ const CSS = `
     align-items: center;
     gap: var(--m-space-2, 8px);
 }
-:where(m-theme-switch) select {
+:where(m-theme-switch select) {
     min-height: 0;
     width: auto;
     height: 30px;
@@ -319,10 +340,10 @@ const CSS = `
     background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
     font-size: var(--m-font-size-sm, 12.5px);
 }
-:where(m-theme-switch) select[hidden] {
+:where(m-theme-switch select[hidden]) {
     display: none;
 }
-:where(m-theme-switch) .m-theme-modes {
+:where(m-theme-switch .m-theme-modes) {
     display: inline-flex;
     gap: 2px;
     padding: 2px;
@@ -330,7 +351,7 @@ const CSS = `
     border-radius: var(--m-radius);
     background: var(--m-surface-sunken);
 }
-:where(m-theme-switch) button {
+:where(m-theme-switch button) {
     min-height: 0;
     width: 28px;
     height: 24px;
@@ -341,21 +362,21 @@ const CSS = `
     box-shadow: none;
     color: var(--m-text-muted);
 }
-:where(m-theme-switch) button:hover {
+:where(m-theme-switch button:hover) {
     background: var(--m-hover);
     color: var(--m-text);
 }
-:where(m-theme-switch) button[aria-pressed="true"] {
+:where(m-theme-switch button[aria-pressed="true"]) {
     background: var(--m-surface-raised);
     box-shadow: var(--m-shadow-sm);
     color: var(--m-accent);
 }
-:where(m-theme-switch) svg {
+:where(m-theme-switch svg) {
     width: 16px;
     height: 16px;
 }
 /* in a desktop's window, the taskbar's switch is the one to use */
-:root[data-m-in-window] m-theme-switch {
+:where(:root[data-m-in-window] m-theme-switch) {
     display: none;
 }
 `;
@@ -409,8 +430,17 @@ const MoonsaultThemeSwitch = hasDocument && class extends HTMLElement {
         const themeText = label('themeLabel');
         this.#select.setAttribute('aria-label', themeText);
         this.#select.title = themeText;
+        this.#select.hidden = availableThemes.length < 2;
+        const currentValues = [...this.#select.options].map((o) => o.value);
+        if (currentValues.length !== availableThemes.length || availableThemes.some((t, i) => t.name !== currentValues[i])) {
+            this.#select.replaceChildren(...availableThemes.map((theme) => {
+                const option = document.createElement('option');
+                option.value = theme.name;
+                return option;
+            }));
+        }
         for (const option of this.#select.options) {
-            option.textContent = themeLabel(siteThemes.find((theme) => theme.name === option.value));
+            option.textContent = themeLabel(availableThemes.find((theme) => theme.name === option.value));
         }
         this.#select.value = themeChoice;
         this.#buttons[0].parentElement.setAttribute('aria-label', label('modeLabel'));
@@ -464,5 +494,5 @@ if (hasDocument) {
 
 export {
     MODES, THEME_NAMES, DEFAULT_THEME, THEME_STORAGE_KEY, MODE_STORAGE_KEY,
-    normalizeMode, normalizeTheme, getTheme, getMode, getScheme, getThemes, setTheme, setMode,
+    normalizeMode, normalizeTheme, getTheme, getMode, getScheme, getThemes, setTheme, setMode, reloadThemes,
 };

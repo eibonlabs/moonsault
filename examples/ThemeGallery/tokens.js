@@ -3,7 +3,7 @@
 const tokenGroups = {
     surfaces: { kind: 'color', tokens: ['--m-bg', '--m-surface', '--m-surface-raised', '--m-surface-sunken', '--m-hover'] },
     lines: { kind: 'color', tokens: ['--m-border', '--m-border-strong', '--m-focus', '--m-selection', '--m-selected-background'] },
-    text: { kind: 'text', tokens: ['--m-text', '--m-text-muted', '--m-text-faint', '--m-on-accent'] },
+    text: { kind: 'text', tokens: ['--m-text', '--m-text-muted', '--m-text-faint', '--m-on-accent', '--m-on-danger'] },
     accents: { kind: 'color', tokens: ['--m-accent', '--m-accent-hover', '--m-accent-soft', '--m-teal', '--m-teal-soft', '--m-violet', '--m-violet-soft'] },
     states: { kind: 'color', tokens: ['--m-danger', '--m-danger-soft', '--m-success', '--m-success-soft', '--m-warning', '--m-warning-soft'] },
     gradients: { kind: 'gradient', tokens: ['--m-gradient-bar', '--m-gradient-raised', '--m-gradient-accent', '--m-gradient-accent-hover', '--m-backdrop'] },
